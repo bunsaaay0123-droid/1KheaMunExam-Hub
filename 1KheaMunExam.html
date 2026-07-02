@@ -1,0 +1,2314 @@
+﻿<!DOCTYPE html>
+<html lang="km">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <title>1KheaMunExam Q&A & GPA Simulator</title>
+    <link rel="icon" type="image/png"
+        href="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSM5iYlZ8Omiu9PnGCYFO9ZMKXWdKurR1oaCJEkYiqCOg&s=10">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@300;400;600;700;800&family=Outfit:wght@400;600;700;800;900&family=Inter:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #080a13;
+            --bg-surface: #0f1326;
+            --bg-surface-hover: #171d38;
+            --primary: #00f2fe;
+            --secondary: #4facfe;
+            --accent: #ffb347;
+            --accent-pink: #f43f5e;
+            --accent-green: #10b981;
+            --text-light: #f8fafc;
+            --text-gray: #94a3b8;
+            --glow: rgba(0, 242, 254, 0.35);
+            --transition-smooth: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            --transition-fast: all 0.2s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            background: var(--bg-dark);
+            -webkit-text-size-adjust: 100%;
+        }
+
+        body {
+            font-family: 'Kantumruy Pro', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            color: var(--text-light);
+            background: radial-gradient(circle at top center, #121935 0%, var(--bg-dark) 70%);
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+            width: 100%;
+        }
+
+        #bg-music-player {
+            position: fixed;
+            bottom: -9999px;
+            left: -9999px;
+            width: 0;
+            height: 0;
+            opacity: 0;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        #volume-hint {
+            position: fixed;
+            bottom: 12px;
+            right: 12px;
+            font-size: 10px;
+            color: rgba(255, 255, 255, 0.25);
+            font-family: 'Outfit', sans-serif;
+            z-index: 50;
+            pointer-events: none;
+            user-select: none;
+            background: rgba(0, 0, 0, 0.4);
+            padding: 4px 12px;
+            border-radius: 20px;
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 4%;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            background: rgba(8, 10, 19, 0.85);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            flex-wrap: wrap;
+            gap: 8px;
+            width: 100%;
+        }
+
+        .header-logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+
+        .logo-badge {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: #080a13;
+            font-weight: 800;
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 15px var(--glow);
+            font-family: 'Outfit', sans-serif;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .logo-title {
+            font-size: 18px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #fff, var(--primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            white-space: nowrap;
+        }
+
+        .tab-nav {
+            display: flex;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 30px;
+            padding: 4px;
+            gap: 4px;
+            flex-wrap: wrap;
+            flex-shrink: 0;
+        }
+
+        .tab-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-gray);
+            padding: 8px 18px;
+            border-radius: 25px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition-fast);
+            white-space: nowrap;
+            touch-action: manipulation;
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: #080a13;
+            box-shadow: 0 4px 12px var(--glow);
+        }
+
+        main {
+            flex: 1;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 24px 16px 16px;
+            width: 100%;
+        }
+
+        .app-section {
+            display: none;
+            width: 100%;
+        }
+
+        .app-section.active {
+            display: block;
+        }
+
+        .welcome-card {
+            background: var(--bg-surface);
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            border-radius: 24px;
+            padding: 40px 32px;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+            max-width: 800px;
+            margin: 16px auto;
+            width: 100%;
+        }
+
+        .welcome-title {
+            font-size: 1.8rem;
+            font-weight: 800;
+            margin-bottom: 12px;
+            background: linear-gradient(135deg, #fff, var(--primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .welcome-desc {
+            font-size: 15px;
+            color: var(--text-gray);
+            margin-bottom: 24px;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .mode-selector {
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+
+        .mode-btn {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            color: var(--text-gray);
+            padding: 12px 20px;
+            border-radius: 14px;
+            cursor: pointer;
+            transition: var(--transition-fast);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            width: 180px;
+            touch-action: manipulation;
+        }
+
+        .mode-btn.active {
+            background: rgba(0, 242, 254, 0.05);
+            border-color: var(--primary);
+            color: var(--primary);
+            box-shadow: 0 0 15px rgba(0, 242, 254, 0.1);
+        }
+
+        .mode-btn-title {
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .mode-btn-desc {
+            font-size: 11px;
+            color: var(--text-gray);
+        }
+
+        .stream-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            max-width: 650px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .stream-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 18px;
+            padding: 28px 20px;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            touch-action: manipulation;
+        }
+
+        .stream-card:hover {
+            transform: translateY(-4px);
+            background: var(--bg-surface-hover);
+            border-color: var(--primary);
+            box-shadow: 0 10px 25px rgba(0, 242, 254, 0.1);
+        }
+
+        .stream-card:active {
+            transform: scale(0.97);
+        }
+
+        .stream-icon {
+            font-size: 36px;
+            margin-bottom: 10px;
+        }
+
+        .stream-name {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-light);
+            margin-bottom: 6px;
+        }
+
+        .stream-info {
+            font-size: 12px;
+            color: var(--text-gray);
+        }
+
+        .quiz-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: var(--bg-surface);
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            border-radius: 24px;
+            padding: 32px 28px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+            display: none;
+            width: 100%;
+        }
+
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .quiz-meta-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .quiz-stream-badge {
+            background: rgba(0, 242, 254, 0.08);
+            border: 1px solid rgba(0, 242, 254, 0.2);
+            color: var(--primary);
+            padding: 4px 14px;
+            border-radius: 30px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .timer-display {
+            background: rgba(244, 63, 94, 0.08);
+            border: 1px solid rgba(244, 63, 94, 0.2);
+            color: var(--accent-pink);
+            padding: 4px 14px;
+            border-radius: 30px;
+            font-size: 11px;
+            font-weight: 700;
+            font-family: 'Outfit', sans-serif;
+            display: none;
+        }
+
+        .timer-display.active {
+            display: inline-block;
+        }
+
+        .quiz-progress-text {
+            font-size: 13px;
+            color: var(--text-gray);
+        }
+
+        .progress-bar-wrapper {
+            width: 100%;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 3px;
+            margin-bottom: 24px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            border-radius: 3px;
+            transition: width 0.3s ease;
+        }
+
+        .question-subject {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .question-text {
+            font-size: 19px;
+            font-weight: 600;
+            margin-bottom: 22px;
+            white-space: pre-wrap;
+            word-break: break-word;
+            line-height: 1.7;
+        }
+
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 22px;
+        }
+
+        .option-item {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 14px;
+            padding: 16px 20px;
+            cursor: pointer;
+            transition: var(--transition-fast);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            touch-action: manipulation;
+        }
+
+        .option-item:active {
+            transform: scale(0.98);
+        }
+
+        .option-item:hover {
+            background: var(--bg-surface-hover);
+            border-color: rgba(255, 255, 255, 0.15);
+        }
+
+        .option-item.correct {
+            background: rgba(16, 185, 129, 0.08);
+            border-color: var(--accent-green);
+        }
+
+        .option-item.incorrect {
+            background: rgba(244, 63, 94, 0.08);
+            border-color: var(--accent-pink);
+        }
+
+        .option-label {
+            font-size: 15px;
+            word-break: break-word;
+        }
+
+        .option-status-icon {
+            font-size: 16px;
+            flex-shrink: 0;
+            margin-left: 10px;
+        }
+
+        .explanation-card {
+            background: rgba(255, 255, 255, 0.01);
+            border-left: 4px solid var(--primary);
+            border-radius: 8px;
+            padding: 18px;
+            margin-bottom: 22px;
+            display: none;
+        }
+
+        .explanation-card.active {
+            display: block;
+        }
+
+        .explanation-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--accent);
+            text-transform: uppercase;
+            margin-bottom: 6px;
+        }
+
+        .explanation-text {
+            font-size: 14px;
+            color: var(--text-gray);
+            text-align: justify;
+        }
+
+        .quiz-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .quiz-btn {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: #080a13;
+            border: none;
+            padding: 12px 28px;
+            border-radius: 30px;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            transition: var(--transition-fast);
+            touch-action: manipulation;
+        }
+
+        .quiz-btn:active {
+            transform: scale(0.96);
+        }
+
+        .quiz-btn:hover {
+            filter: brightness(1.1);
+            box-shadow: 0 4px 15px var(--glow);
+        }
+
+        .quiz-btn:disabled {
+            background: rgba(255, 255, 255, 0.05);
+            color: rgba(255, 255, 255, 0.25);
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .secondary-btn {
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            color: var(--text-light);
+            padding: 8px 20px;
+            border-radius: 30px;
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+            transition: var(--transition-fast);
+            touch-action: manipulation;
+        }
+
+        .secondary-btn:active {
+            transform: scale(0.96);
+        }
+
+        .secondary-btn:hover {
+            background: rgba(255, 255, 255, 0.03);
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .results-container {
+            max-width: 900px;
+            margin: 0 auto;
+            display: none;
+            width: 100%;
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.8fr;
+            gap: 24px;
+            margin-bottom: 30px;
+        }
+
+        .results-sidebar {
+            background: var(--bg-surface);
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            border-radius: 24px;
+            padding: 32px 24px;
+            text-align: center;
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.5);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .result-circle-wrapper {
+            position: relative;
+            width: 150px;
+            height: 150px;
+            margin-bottom: 20px;
+        }
+
+        .result-svg {
+            transform: rotate(-90deg);
+            width: 150px;
+            height: 150px;
+        }
+
+        .result-track {
+            fill: none;
+            stroke: rgba(255, 255, 255, 0.03);
+            stroke-width: 8;
+        }
+
+        .result-fill {
+            fill: none;
+            stroke: var(--primary);
+            stroke-width: 8;
+            stroke-dasharray: 440;
+            stroke-dashoffset: 440;
+            stroke-linecap: round;
+            transition: stroke-dashoffset 1s ease-out;
+            filter: drop-shadow(0 0 6px var(--primary));
+        }
+
+        .result-grade {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-family: 'Outfit', sans-serif;
+            font-size: 3rem;
+            font-weight: 900;
+            color: var(--text-light);
+        }
+
+        .result-points-label {
+            font-size: 12px;
+            color: var(--text-gray);
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+
+        .result-points-val {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: var(--accent);
+            margin-bottom: 16px;
+        }
+
+        .result-gpa-badge {
+            background: rgba(0, 242, 254, 0.08);
+            border: 1px solid var(--primary);
+            color: var(--primary);
+            padding: 4px 18px;
+            border-radius: 30px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .results-details {
+            background: var(--bg-surface);
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            border-radius: 24px;
+            padding: 32px 24px;
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.5);
+        }
+
+        .results-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            padding-bottom: 14px;
+        }
+
+        .subject-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+        }
+
+        .subject-row:last-child {
+            border-bottom: none;
+        }
+
+        .sub-name {
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .sub-points {
+            font-family: 'Outfit', sans-serif;
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .sub-points.correct {
+            color: var(--accent-green);
+        }
+
+        .sub-points.incorrect {
+            color: var(--accent-pink);
+        }
+
+        .review-section {
+            background: var(--bg-surface);
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            border-radius: 24px;
+            padding: 32px 24px;
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.5);
+            margin-top: 24px;
+        }
+
+        .review-title {
+            font-size: 17px;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        .review-item {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            padding-bottom: 20px;
+            margin-bottom: 20px;
+        }
+
+        .review-item:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+            margin-bottom: 0;
+        }
+
+        .review-question {
+            font-size: 15px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .review-status {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 3px 12px;
+            border-radius: 20px;
+            margin-bottom: 10px;
+        }
+
+        .review-status.correct {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--accent-green);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+        }
+
+        .review-status.incorrect {
+            background: rgba(244, 63, 94, 0.1);
+            color: var(--accent-pink);
+            border: 1px solid rgba(244, 63, 94, 0.2);
+        }
+
+        .review-explanation {
+            font-size: 14px;
+            color: var(--text-gray);
+            background: rgba(255, 255, 255, 0.01);
+            border-left: 3px solid var(--primary);
+            padding: 12px 16px;
+            border-radius: 4px;
+        }
+
+        .simulator-layout {
+            display: grid;
+            grid-template-columns: 1.8fr 1.2fr;
+            gap: 28px;
+            align-items: start;
+        }
+
+        .sim-sliders-card {
+            background: var(--bg-surface);
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            border-radius: 24px;
+            padding: 32px 24px;
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.5);
+        }
+
+        .sim-title {
+            font-size: 19px;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .sim-desc {
+            font-size: 14px;
+            color: var(--text-gray);
+            margin-bottom: 24px;
+        }
+
+        .sim-stream-select {
+            display: flex;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 4px;
+            margin-bottom: 24px;
+        }
+
+        .sim-stream-btn {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: var(--text-gray);
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition-fast);
+            touch-action: manipulation;
+        }
+
+        .sim-stream-btn.active {
+            background: rgba(0, 242, 254, 0.08);
+            color: var(--primary);
+            border: 1px solid rgba(0, 242, 254, 0.2);
+        }
+
+        .slider-group {
+            margin-bottom: 18px;
+        }
+
+        .slider-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+        }
+
+        .slider-label {
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .slider-label span {
+            color: var(--text-gray);
+            font-size: 11px;
+            margin-left: 4px;
+        }
+
+        .slider-val {
+            font-family: 'Outfit', sans-serif;
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .slider-control-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .slider-input {
+            flex-grow: 1;
+            appearance: none;
+            -webkit-appearance: none;
+            height: 5px;
+            border-radius: 3px;
+            background: rgba(255, 255, 255, 0.05);
+            outline: none;
+            touch-action: none;
+        }
+
+        .slider-input::-webkit-slider-thumb {
+            appearance: none;
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: var(--primary);
+            cursor: pointer;
+            box-shadow: 0 0 10px var(--glow);
+            transition: transform 0.1s ease;
+        }
+
+        .slider-input::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+
+        .slider-input::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: var(--primary);
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 0 10px var(--glow);
+        }
+
+        .sim-summary-card {
+            background: var(--bg-surface);
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            border-radius: 24px;
+            padding: 32px 24px;
+            text-align: center;
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.5);
+            position: sticky;
+            top: 90px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .essay-desk {
+            display: grid;
+            grid-template-columns: 1.8fr 1.2fr;
+            gap: 28px;
+            align-items: start;
+        }
+
+        .essay-workspace {
+            background: var(--bg-surface);
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            border-radius: 24px;
+            padding: 32px 24px;
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.5);
+        }
+
+        .essay-topic-box {
+            background: rgba(255, 255, 255, 0.01);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 18px;
+            padding: 20px;
+            margin-bottom: 24px;
+            text-align: center;
+        }
+
+        .essay-topic-title {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 6px;
+        }
+
+        .essay-topic-text {
+            font-size: 16px;
+            font-weight: 600;
+            line-height: 1.8;
+        }
+
+        .essay-control-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .essay-submit-type {
+            display: flex;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 4px;
+        }
+
+        .essay-type-btn {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: var(--text-gray);
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition-fast);
+            touch-action: manipulation;
+        }
+
+        .essay-type-btn.active {
+            background: rgba(0, 242, 254, 0.08);
+            color: var(--primary);
+            border: 1px solid rgba(0, 242, 254, 0.15);
+        }
+
+        .essay-textarea {
+            width: 100%;
+            height: 260px;
+            background: #090b16;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 18px;
+            color: var(--text-light);
+            font-family: 'Kantumruy Pro', sans-serif;
+            font-size: 14px;
+            line-height: 1.8;
+            resize: vertical;
+            transition: var(--transition-fast);
+            -webkit-appearance: none;
+        }
+
+        .essay-textarea:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 15px rgba(0, 242, 254, 0.1);
+        }
+
+        .essay-upload-zone {
+            border: 2px dashed rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            height: 260px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            transition: var(--transition-fast);
+            background: #090b16;
+            padding: 20px;
+            text-align: center;
+            touch-action: manipulation;
+        }
+
+        .essay-upload-zone:hover {
+            border-color: var(--primary);
+            background: rgba(0, 242, 254, 0.01);
+        }
+
+        .upload-icon {
+            font-size: 40px;
+        }
+
+        .upload-text {
+            font-size: 13px;
+            color: var(--text-gray);
+        }
+
+        .upload-preview {
+            max-width: 100%;
+            max-height: 100%;
+            border-radius: 8px;
+            object-fit: contain;
+            display: none;
+        }
+
+        .essay-sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            position: sticky;
+            top: 90px;
+        }
+
+        .timer-card {
+            background: var(--bg-surface);
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            border-radius: 24px;
+            padding: 24px 20px;
+            text-align: center;
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.5);
+        }
+
+        .timer-clock {
+            font-family: 'Outfit', sans-serif;
+            font-size: 2.8rem;
+            font-weight: 800;
+            color: var(--accent-pink);
+            margin: 12px 0;
+            text-shadow: 0 0 10px rgba(244, 63, 94, 0.3);
+        }
+
+        .ai-result-panel {
+            background: var(--bg-surface);
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            border-radius: 24px;
+            padding: 32px 24px;
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.5);
+            margin-top: 28px;
+            display: none;
+        }
+
+        .ai-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            padding-bottom: 16px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .ai-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .ai-score-box {
+            text-align: right;
+        }
+
+        .ai-score-val {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: var(--accent);
+        }
+
+        .ai-score-label {
+            font-size: 11px;
+            color: var(--text-gray);
+        }
+
+        .ai-content {
+            font-size: 14px;
+            line-height: 1.8;
+            color: #e2e8f0;
+        }
+
+        .ai-loading {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+            margin-top: 28px;
+        }
+
+        .spinner {
+            width: 44px;
+            height: 44px;
+            border: 4px solid rgba(255, 255, 255, 0.03);
+            border-top: 4px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        footer {
+            text-align: center;
+            padding: 16px 12px;
+            font-size: 12px;
+            color: var(--text-gray);
+            border-top: 1px solid rgba(255, 255, 255, 0.03);
+            margin-top: 28px;
+            font-family: 'Outfit', sans-serif;
+            letter-spacing: 0.3px;
+            width: 100%;
+        }
+
+        footer span {
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        footer a {
+            color: var(--primary);
+            text-decoration: none;
+        }
+
+        footer a:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 820px) {
+            .simulator-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .essay-desk {
+                grid-template-columns: 1fr;
+            }
+
+            .essay-sidebar {
+                position: static;
+            }
+
+            .sim-summary-card {
+                position: static;
+            }
+
+            .results-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stream-options {
+                grid-template-columns: 1fr;
+                max-width: 450px;
+            }
+
+            .mode-btn {
+                width: 160px;
+                padding: 10px 16px;
+            }
+        }
+
+        @media (max-width: 600px) {
+            header {
+                padding: 10px 3%;
+                flex-direction: row;
+                align-items: center;
+                gap: 6px;
+            }
+
+            .logo-badge {
+                width: 32px;
+                height: 32px;
+                font-size: 14px;
+            }
+
+            .logo-title {
+                font-size: 14px;
+            }
+
+            .tab-btn {
+                font-size: 10px;
+                padding: 5px 12px;
+            }
+
+            main {
+                padding: 12px 8px 8px;
+            }
+
+            .welcome-card {
+                padding: 24px 16px;
+                border-radius: 18px;
+            }
+
+            .welcome-title {
+                font-size: 1.4rem;
+            }
+
+            .welcome-desc {
+                font-size: 13px;
+                margin-bottom: 18px;
+            }
+
+            .quiz-container {
+                padding: 18px 14px;
+                border-radius: 18px;
+            }
+
+            .question-text {
+                font-size: 16px;
+                margin-bottom: 18px;
+            }
+
+            .option-item {
+                padding: 14px 16px;
+            }
+
+            .option-label {
+                font-size: 14px;
+            }
+
+            .quiz-btn {
+                padding: 10px 20px;
+                font-size: 13px;
+            }
+
+            .result-circle-wrapper {
+                width: 120px;
+                height: 120px;
+            }
+
+            .result-svg {
+                width: 120px;
+                height: 120px;
+            }
+
+            .result-grade {
+                font-size: 2.4rem;
+            }
+
+            .result-points-val {
+                font-size: 1.3rem;
+            }
+
+            .sim-sliders-card {
+                padding: 20px 14px;
+            }
+
+            .essay-workspace {
+                padding: 20px 14px;
+            }
+
+            .essay-textarea {
+                height: 180px;
+            }
+
+            .essay-upload-zone {
+                height: 180px;
+            }
+
+            .timer-clock {
+                font-size: 2.2rem;
+            }
+        }
+
+        @media (max-width: 400px) {
+            .tab-btn {
+                font-size: 8px;
+                padding: 3px 8px;
+            }
+
+            .logo-title {
+                font-size: 12px;
+            }
+
+            .logo-badge {
+                width: 28px;
+                height: 28px;
+                font-size: 12px;
+            }
+
+            .welcome-title {
+                font-size: 1.2rem;
+            }
+
+            .question-text {
+                font-size: 14px;
+            }
+
+            .option-label {
+                font-size: 13px;
+            }
+
+            .mode-btn {
+                width: 130px;
+                padding: 8px 12px;
+            }
+
+            .mode-btn-title {
+                font-size: 12px;
+            }
+
+            .stream-card {
+                padding: 18px 14px;
+            }
+
+            .stream-name {
+                font-size: 16px;
+            }
+        }
+
+        @media (hover: none) {
+            .option-item:hover {
+                background: rgba(255, 255, 255, 0.02);
+                border-color: rgba(255, 255, 255, 0.05);
+            }
+
+            .stream-card:hover {
+                transform: none;
+                background: rgba(255, 255, 255, 0.02);
+                border-color: rgba(255, 255, 255, 0.05);
+            }
+
+            .stream-card:active {
+                transform: scale(0.97);
+                background: var(--bg-surface-hover);
+                border-color: var(--primary);
+            }
+
+            .option-item:active {
+                transform: scale(0.98);
+                background: var(--bg-surface-hover);
+            }
+
+            .quiz-btn:active {
+                transform: scale(0.96);
+            }
+
+            .secondary-btn:active {
+                transform: scale(0.96);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div id="bg-music-player"></div>
+    <div id="volume-hint"></div>
+
+    <header>
+        <div class="header-logo">
+            <div class="logo-badge">12</div>
+            <div><span class="logo-title">1KheaMunExam Hub</span></div>
+        </div>
+        <div class="tab-nav">
+            <button class="tab-btn active" onclick="switchTab('quiz-tab', this)">Q&A</button>
+            <button class="tab-btn" onclick="switchTab('essay-tab', this)">តែងសេចក្តី</button>
+            <button class="tab-btn" onclick="switchTab('sim-tab', this)">GPA</button>
+        </div>
+    </header>
+
+    <main>
+        <div id="quiz-tab" class="app-section active">
+            <div class="welcome-card" id="quiz-welcome">
+                <span class="logo-badge" style="margin:0 auto 16px;">Q&A</span>
+                <h2 class="welcome-title">តេស្តសមត្ថភាពប្រឡងបាក់ឌុប</h2>
+                <p class="welcome-desc">វាស់ស្ទង់កម្រិតយល់ដឹងរបស់អ្នកតាមរយៈសំណួរចេញពីវិញ្ញាសាចាស់ៗ និងប្រភពផ្សេងៗ
+                    ដែលចេញឆ្លាស់គ្នារាល់ពេលចូលប្រើប្រាស់។</p>
+                <div class="mode-selector">
+                    <button class="mode-btn active" id="mode-btn-none" onclick="setQuizMode('none')">
+                        <span class="mode-btn-title">None Time Test</span>
+                        <span class="mode-btn-desc">ឆ្លើយសាកល្បងដោយគ្មានសម្ពាធម៉ោង</span>
+                    </button>
+                    <button class="mode-btn" id="mode-btn-real" onclick="setQuizMode('real')">
+                        <span class="mode-btn-title">Real Time Test</span>
+                        <span class="mode-btn-desc">កំណត់ម៉ោងប្រឡងផ្លូវការតាមមុខវិជ្ជា</span>
+                    </button>
+                </div>
+                <div class="stream-options">
+                    <div class="stream-card" onclick="startQuiz('science')">
+                        <div class="stream-icon">🔬</div>
+                        <h4 class="stream-name">ថ្នាក់វិទ្យាសាស្ត្រ</h4>
+                        <p class="stream-info">គណិត, រូប, គីមី, ជីវៈ, ខ្មែរ, ប្រវត្តិ, អង់គ្លេស</p>
+                    </div>
+                    <div class="stream-card" onclick="startQuiz('social')">
+                        <div class="stream-icon">📚</div>
+                        <h4 class="stream-name">ថ្នាក់វិទ្យាសាស្ត្រសង្គម</h4>
+                        <p class="stream-info">ខ្មែរ, គណិត, ប្រវត្តិ, ភូមិ, ពលរដ្ឋ, ផែនដី, អង់គ្លេស</p>
+                    </div>
+                </div>
+            </div>
+            <div class="quiz-container" id="quiz-box">
+                <div class="quiz-header">
+                    <div class="quiz-meta-left">
+                        <span class="quiz-stream-badge" id="quiz-badge-text">ថ្នាក់វិទ្យាសាស្ត្រ</span>
+                        <span class="timer-display" id="quiz-timer">150:00</span>
+                    </div>
+                    <span class="quiz-progress-text" id="quiz-progress-text">សំណួរទី ១ នៃ ៣៥</span>
+                </div>
+                <div class="progress-bar-wrapper">
+                    <div class="progress-bar-fill" id="quiz-progress-bar"></div>
+                </div>
+                <div class="question-subject" id="q-subject">គណិតវិទ្យា</div>
+                <div class="question-text" id="q-text">សំណួរ...</div>
+                <div class="options-list" id="q-options"></div>
+                <div class="explanation-card" id="q-explanation-box">
+                    <div class="explanation-title">ការពន្យល់ និងដោះស្រាយបញ្ហាគិតខុស</div>
+                    <div class="explanation-text" id="q-explanation-text">ខ្លឹមសារពន្យល់...</div>
+                </div>
+                <div class="quiz-actions">
+                    <div></div>
+                    <button class="quiz-btn" id="next-btn" onclick="nextQuestion()" disabled>សំណួរបន្ទាប់</button>
+                </div>
+            </div>
+            <div class="results-container" id="results-box">
+                <div class="results-grid">
+                    <div class="results-sidebar">
+                        <div class="result-circle-wrapper">
+                            <svg class="result-svg">
+                                <circle class="result-track" cx="75" cy="75" r="70"></circle>
+                                <circle class="result-fill" id="result-progress" cx="75" cy="75" r="70"></circle>
+                            </svg>
+                            <div class="result-grade" id="result-grade-val">F</div>
+                        </div>
+                        <span class="result-points-label">ពិន្ទុសរុប</span>
+                        <div class="result-points-val" id="result-points-val">0 / 525</div>
+                        <span class="result-gpa-badge" id="result-gpa-val">GPA: 0.0</span>
+                    </div>
+                    <div class="results-details">
+                        <h3 class="results-title">លទ្ធផលតាមមុខវិជ្ជា</h3>
+                        <div id="results-subjects-list"></div>
+                    </div>
+                </div>
+                <div class="review-section">
+                    <h3 class="review-title">ពិនិត្យចម្លើយឡើងវិញ</h3>
+                    <div id="review-list"></div>
+                </div>
+                <div style="text-align:center;margin-top:24px;"><button class="quiz-btn"
+                        onclick="restartQuiz()">ធ្វើតេស្តម្តងទៀត</button></div>
+            </div>
+        </div>
+
+        <div id="essay-tab" class="app-section">
+            <div class="essay-desk">
+                <div class="essay-workspace">
+                    <h2 class="sim-title" style="margin-bottom:4px;">តុតែងសេចក្តីខ្មែរ & AI កែពិន្ទុ</h2>
+                    <p class="sim-desc" style="margin-bottom:16px;">ជ្រើសរើសប្រធាន ឬយកប្រធានចៃដន្យ រួចធ្វើការសរសេរ
+                        ឬថតរូបបង្ហោះដើម្បីឱ្យ AI កែពិន្ទុតាមអត្រាកំណែបាក់ឌុប។«ដំណើរការមិនល្អទេ
+                        ញុំណែនាំឱ្យជួបជាមួយលោកគ្រូទៅល្អជាង»</p>
+                    <div class="essay-topic-box">
+                        <div class="essay-topic-title">ប្រធានតែងសេចក្តីបាក់ឌុប</div>
+                        <div class="essay-topic-text" id="essay-topic-display">ប្រធានវិញ្ញាសាកំពុងផ្ទុក...</div>
+                    </div>
+                    <div class="essay-control-panel">
+                        <div class="essay-submit-type">
+                            <button class="essay-type-btn active" id="type-btn-text"
+                                onclick="setEssayType('text')">សរសេរអត្ថបទ</button>
+                            <button class="essay-type-btn" id="type-btn-image"
+                                onclick="setEssayType('image')">ថតរូបបង្ហោះ</button>
+                        </div>
+                        <div id="essay-input-container">
+                            <textarea id="essay-text-input" class="essay-textarea"
+                                placeholder="សរសេរតែងសេចក្តីរបស់អ្នកនៅទីនេះ..."></textarea>
+                        </div>
+                        <div id="essay-image-container" style="display:none;">
+                            <div class="essay-upload-zone" onclick="triggerImageUpload()">
+                                <input type="file" id="essay-image-file" accept="image/*" style="display:none;"
+                                    onchange="handleImageSelected(event)">
+                                <div id="upload-placeholder">
+                                    <div class="upload-icon">📷</div>
+                                    <div class="upload-text">ចុចដើម្បីជ្រើសរូបថតសន្លឹកកិច្ចការ</div>
+                                    <div class="upload-text" style="font-size:11px;color:var(--text-gray);">JPG, PNG,
+                                        JPEG</div>
+                                </div>
+                                <img id="upload-preview-img" class="upload-preview" alt="Preview">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="quiz-actions" style="margin-top:16px;">
+                        <button class="secondary-btn" onclick="generateNewEssayTopic()">ប្តូរប្រធានថ្មី</button>
+                        <button class="quiz-btn" id="submit-essay-btn" onclick="submitEssayForGrading()">បញ្ជូនទៅ AI
+                            កែ</button>
+                    </div>
+                    <div class="ai-loading" id="ai-loading-box">
+                        <div class="spinner"></div>
+                        <div class="sim-desc" id="ai-loading-status" style="text-align:center;">AI កំពុងវិភាគ...</div>
+                    </div>
+                    <div class="ai-result-panel" id="ai-result-box">
+                        <div class="ai-header">
+                            <span class="ai-title">លទ្ធផលកែប្រែដោយ AI</span>
+                            <div class="ai-score-box">
+                                <div class="ai-score-val" id="ai-score-display">0 / 125</div>
+                                <div class="ai-score-label">ពិន្ទុអត្រាកំណែ</div>
+                            </div>
+                        </div>
+                        <div class="ai-content" id="ai-feedback-display"></div>
+                    </div>
+                </div>
+                <div class="essay-sidebar">
+                    <div class="timer-card">
+                        <h4 style="text-transform:uppercase;font-size:13px;font-weight:700;">រយៈពេលប្រឡង</h4>
+                        <div class="timer-clock" id="essay-timer">150:00</div>
+                        <button class="secondary-btn" id="essay-timer-btn"
+                            onclick="toggleEssayTimer()">ចាប់ផ្តើម</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="sim-tab" class="app-section">
+            <div class="simulator-layout">
+                <div class="sim-sliders-card">
+                    <h2 class="sim-title">ប្រព័ន្ធគណនាពិន្ទុ និងនិទ្ទេស Bac II</h2>
+                    <p class="sim-desc">រៀបចំពិន្ទុតាមមុខវិជ្ជាទាំង ៧ ដើម្បីដឹងពីមធ្យមភាគ និទ្ទេសរួម និង GPA ។</p>
+                    <div class="sim-stream-select">
+                        <button class="sim-stream-btn active" id="sim-btn-science"
+                            onclick="switchSimStream('science')">វិទ្យាសាស្ត្រ</button>
+                        <button class="sim-stream-btn" id="sim-btn-social"
+                            onclick="switchSimStream('social')">សង្គម</button>
+                    </div>
+                    <div id="sim-sliders-container"></div>
+                </div>
+                <div class="sim-summary-card">
+                    <div class="result-circle-wrapper">
+                        <svg class="result-svg">
+                            <circle class="result-track" cx="75" cy="75" r="70"></circle>
+                            <circle class="result-fill" id="sim-progress" cx="75" cy="75" r="70"></circle>
+                        </svg>
+                        <div class="result-grade" id="sim-grade-val">F</div>
+                    </div>
+                    <span class="result-points-label">ពិន្ទុសរុប</span>
+                    <div class="result-points-val" id="sim-points-val">0 / 525</div>
+                    <span class="result-gpa-badge" id="sim-gpa-val">GPA: 0.0</span>
+                    <button class="quiz-btn" style="margin-top:16px;font-size:12px;padding:8px 18px;"
+                        onclick="syncAiScoreToSim()">ទាញពិន្ទុពី AI</button>
+                </div>
+            </div>
+        </div>
+    </main>
+    <audio id="bgMusic"></audio>
+
+    <div id="hint"></div>
+    <footer>
+        <span>@developer by Bunsay</span> &bull;
+        <a href="https://t.me/Para38_Komando14_Scuba14_035" target="_blank">Telegram</a> &bull;
+        1KheaMunExam Hub &bull; 2026
+    </footer>
+
+    <script>
+        const playlist = [
+            "song1.mp3",
+            "song2.mp3",
+            "song3.mp3"
+        ];
+
+        let index = 0;
+        const audio = document.getElementById("bgMusic");
+
+        audio.volume = 0.1;
+
+        function playSong(i) {
+            audio.src = playlist[i];
+            audio.play();
+        }
+
+        audio.addEventListener("ended", () => {
+            index = (index + 1) % playlist.length;
+            playSong(index);
+        });
+
+        function startMusic() {
+            playSong(index);
+            document.getElementById("hint").innerText = "";
+            document.removeEventListener("click", startMusic);
+        }
+
+        document.addEventListener("click", startMusic);
+
+        const questionsPool = {
+            science: {
+                'គណិតវិទ្យា (Math)': [
+                    { points: 125, timeLimit: 150, q: 'គណនា \\(\\lim_{x \\to 2} \\frac{x^2 - 4}{x - 2}\\)', options: ['0', '2', '4', 'មិនកំណត់'], correctIndex: 2, explanation: 'កាត់បន្ថយ (x-2) បាន x+2 = 4' },
+                    { points: 125, timeLimit: 150, q: 'ដោះស្រាយ \\(2^x = 16\\)', options: ['2', '4', '8', '16'], correctIndex: 1, explanation: '2^4 = 16 → x=4' },
+                    { points: 125, timeLimit: 150, q: 'គណនាដេរីវេ \\(f(x) = 3x^2 - 5x + 2\\)', options: ['6x - 5', '6x + 5', '3x - 5', '6x^2 - 5'], correctIndex: 0, explanation: 'f\' = 6x - 5' },
+                    { points: 125, timeLimit: 150, q: 'គណនា \\(\\int (2x + 3) dx\\)', options: ['x^2 + 3x + C', '2x^2 + 3x + C', 'x^2 + 3x', '2x + 3 + C'], correctIndex: 0, explanation: 'អាំងតេក្រាល = x²+3x+C' },
+                    { points: 125, timeLimit: 150, q: '\\(\\sin^2(x) + \\cos^2(x) = ?\\)', options: ['0', '1', '2', 'sin(2x)'], correctIndex: 1, explanation: 'អត្តសញ្ញាណត្រីកោណមាត្រ' },
+                    { points: 125, timeLimit: 150, q: '\\(\\log_{10}(1000) = ?\\)', options: ['2', '3', '4', '10'], correctIndex: 1, explanation: '10^3=1000' },
+                    { points: 125, timeLimit: 150, q: 'មធ្យមភាគ 5,10,15,20', options: ['10', '12.5', '15', '20'], correctIndex: 1, explanation: '(5+10+15+20)/4=12.5' },
+                    { points: 125, timeLimit: 150, q: 'ដោះស្រាយ \\(|x-3| = 5\\)', options: ['8', '-2', '8 ឬ -2', '3'], correctIndex: 2, explanation: 'x=8 ឬ x=-2' },
+                    { points: 125, timeLimit: 150, q: 'ចំណុចរិតរបស់ \\(f(x)=x^3-3x\\)', options: ['1', '-1', '±1', '0'], correctIndex: 2, explanation: 'f\'=3x²-3=0 → x=±1' },
+                    { points: 125, timeLimit: 150, q: '\\(\\sqrt{144} + \\sqrt{25} = ?\\)', options: ['13', '17', '19', '12+5=17'], correctIndex: 1, explanation: '12+5=17' },
+                    { points: 125, timeLimit: 150, q: 'ត្រីកោណ ABC: A=60°, B=70°, C=?', options: ['30°', '40°', '50°', '60°'], correctIndex: 2, explanation: '180-60-70=50°' },
+                    { points: 125, timeLimit: 150, q: '\\((2x+3)(x-1) = ?\\)', options: ['2x²+x-3', '2x²+x+3', '2x²-x-3', '2x²-3'], correctIndex: 0, explanation: '2x²-2x+3x-3=2x²+x-3' },
+                    { points: 125, timeLimit: 150, q: 'a=3,b=4,c=5 តើជាត្រីកោណកែង?', options: ['បាទ', 'ទេ', 'មិនប្រាកដ', 'អាច'], correctIndex: 0, explanation: '3²+4²=5²' },
+                    { points: 125, timeLimit: 150, q: '\\(\\cos(\\pi/3) = ?\\)', options: ['0', '1/2', '√3/2', '1'], correctIndex: 1, explanation: 'cos 60° = 1/2' },
+                    { points: 125, timeLimit: 150, q: '\\(f(x)=x^2\\) ដេរីវេ?', options: ['2x', 'x²', '2', 'x'], correctIndex: 0, explanation: 'd/dx x² = 2x' },
+                    { points: 125, timeLimit: 150, q: '\\(f(x)=|x|\\) ដេរីវេត្រង់ 0?', options: ['បាទ', 'ទេ', 'មិនកំណត់', 'គ្មាន'], correctIndex: 1, explanation: 'ឆ្វេង≠ស្តាំ' },
+                    { points: 125, timeLimit: 150, q: '\\(\\int e^{2x} dx = ?\\)', options: ['(1/2)e^{2x}+C', '2e^{2x}+C', 'e^{2x}+C', 'e^{2x}/2'], correctIndex: 0, explanation: '∫e^{ax}dx = (1/a)e^{ax}+C' },
+                    { points: 125, timeLimit: 150, q: 'រង្វង់ r=7 បរិមាត្រ?', options: ['14π', '49π', '7π', '28π'], correctIndex: 0, explanation: '2πr=14π' },
+                    { points: 125, timeLimit: 150, q: '2x+5=13 → x=?', options: ['4', '5', '6', '7'], correctIndex: 0, explanation: 'x=4' },
+                    { points: 125, timeLimit: 150, q: '\\(\\lim_{x\\to∞} (1/x) = ?\\)', options: ['0', '1', '∞', '-1'], correctIndex: 0, explanation: 'lim 1/x=0' },
+                    { points: 125, timeLimit: 150, q: '\\(\\sin(π/6)+\\cos(π/3) = ?\\)', options: ['1', '1/2', '0', '√3/2'], correctIndex: 0, explanation: '1/2 + 1/2 = 1' },
+                    { points: 125, timeLimit: 150, q: 'x²+y²=25, x=3, y>0 → y=?', options: ['3', '4', '5', '6'], correctIndex: 1, explanation: '9+y²=25 → y=4' },
+                    { points: 125, timeLimit: 150, q: '\\(\\frac{d}{dx}\\ln(x) = ?\\)', options: ['1/x', 'x', 'e^x', 'ln(x)'], correctIndex: 0, explanation: 'd/dx ln(x)=1/x' },
+                    { points: 125, timeLimit: 150, q: '(3+4i)+(5-2i) = ?', options: ['8+2i', '8-2i', '2+6i', '8+6i'], correctIndex: 0, explanation: 'បូកចំនួនកុំផ្លិច' },
+                    { points: 125, timeLimit: 150, q: 'ចំណុចបត់របស់ \\(x^3\\)?', options: ['0', '1', '-1', 'គ្មាន'], correctIndex: 0, explanation: 'f\'\'=6x → x=0' },
+                    { points: 125, timeLimit: 150, q: '\\(\\cos(2x) = ?\\)', options: ['cos²x-sin²x', '2cos²x-1', '1-2sin²x', 'ទាំងអស់'], correctIndex: 3, explanation: 'រូបមន្តមុំទ្វេ' },
+                    { points: 125, timeLimit: 150, q: '\\(\\int_0^1 x^2 dx = ?\\)', options: ['1/3', '1/2', '1', '2/3'], correctIndex: 0, explanation: '[x³/3]_0^1 = 1/3' },
+                    { points: 125, timeLimit: 150, q: '\\(f(x)=\\sin(x), f\'(π/2)= ?\\)', options: ['0', '1', '-1', 'π/2'], correctIndex: 0, explanation: 'cos(π/2)=0' },
+                    { points: 125, timeLimit: 150, q: 'x²-5x+6=0 → x=?', options: ['2,3', '1,6', '-2,-3', '3,4'], correctIndex: 0, explanation: '(x-2)(x-3)=0' },
+                    { points: 125, timeLimit: 150, q: '\\(\\frac{d}{dx}(\\tan x) = ?\\)', options: ['sec²x', 'csc²x', 'cot²x', 'sin²x'], correctIndex: 0, explanation: 'd/dx tan x = sec²x' },
+                    { points: 125, timeLimit: 150, q: '\\(\\int \\frac{1}{x} dx = ?\\)', options: ['ln|x|+C', 'e^x+C', 'x+C', '1/x²+C'], correctIndex: 0, explanation: '∫1/x dx = ln|x|+C' },
+                    { points: 125, timeLimit: 150, q: '\\(\\lim_{x\\to 0} \\frac{\\sin x}{x} = ?\\)', options: ['0', '1', '∞', '-1'], correctIndex: 1, explanation: 'លីមីតគ្រឹះ' },
+                    { points: 125, timeLimit: 150, q: '\\(\\frac{d}{dx}(e^{3x}) = ?\\)', options: ['3e^{3x}', 'e^{3x}', '3e^{x}', 'e^{3x}/3'], correctIndex: 0, explanation: 'd/dx e^{ax}=a e^{ax}' },
+                    { points: 125, timeLimit: 150, q: '\\(\\int_0^\\pi \\sin x dx = ?\\)', options: ['0', '1', '2', 'π'], correctIndex: 2, explanation: '[−cos x]_0^π = 2' },
+                    { points: 125, timeLimit: 150, q: '\\(\\log_2(32) = ?\\)', options: ['4', '5', '6', '3'], correctIndex: 1, explanation: '2^5=32' },
+                    { points: 125, timeLimit: 150, q: 'ចំនួនបន្សំ \\(C(5,2) = ?\\)', options: ['10', '20', '5', '15'], correctIndex: 0, explanation: '5!/(2!3!)=10' },
+                    { points: 125, timeLimit: 150, q: 'ប្រូបាបរមៀលគ្រាប់ឡុកឡាក់បាន 6', options: ['1/6', '1/2', '1/3', '1/4'], correctIndex: 0, explanation: 'មុខ 6 ក្នុងចំណោម 6' },
+                    { points: 125, timeLimit: 150, q: 'គណនា \\(\\int_0^{\\pi/2} \\sin x dx\\)', options: ['0', '1', '2', 'π/2'], correctIndex: 1, explanation: '[-cos x]_0^{π/2} = 1' },
+                    { points: 125, timeLimit: 150, q: 'ដោះស្រាយ \\(\\log_3(81) = ?\\)', options: ['3', '4', '5', '6'], correctIndex: 1, explanation: '3^4=81 → 4' },
+                    { points: 125, timeLimit: 150, q: '\\(\\frac{d}{dx}(\\sec x) = ?\\)', options: ['sec x tan x', 'tan x', 'sec²x', 'csc x'], correctIndex: 0, explanation: 'd/dx sec x = sec x tan x' },
+                    { points: 125, timeLimit: 150, q: 'អាំងតេក្រាល \\(\\int \\cos(2x) dx\\)', options: ['(1/2)sin(2x)+C', 'sin(2x)+C', '2sin(2x)+C', '−sin(2x)/2+C'], correctIndex: 0, explanation: '∫cos(ax)dx = (1/a)sin(ax)+C' },
+                    { points: 125, timeLimit: 150, q: 'លីមីត \\(\\lim_{x\\to 1} \\frac{x^2-1}{x-1}\\)', options: ['0', '1', '2', '3'], correctIndex: 2, explanation: 'កាត់បន្ថយ (x-1) → x+1 = 2' },
+                    { points: 125, timeLimit: 150, q: 'ចំនួនកុំផ្លិច \\(i^2 = ?\\)', options: ['1', '-1', 'i', '-i'], correctIndex: 1, explanation: 'i² = -1' },
+                    { points: 125, timeLimit: 150, q: 'គណនា \\(\\sin(2x)\\) តាមរូបមន្ត', options: ['2sinx cosx', 'sin²x+cos²x', 'cos²x−sin²x', '2cos²x−1'], correctIndex: 0, explanation: 'sin(2x)=2sinx cosx' },
+                    { points: 125, timeLimit: 150, q: 'ដេរីវេ \\(f(x)=\\ln(2x+1)\\)', options: ['2/(2x+1)', '1/(2x+1)', '2x/(2x+1)', '1/(x+1)'], correctIndex: 0, explanation: 'd/dx ln(u)=u\'/u' },
+                    { points: 125, timeLimit: 150, q: 'អាំងតេក្រាល \\(\\int e^x \\cos x dx\\) មានតម្លៃ?', options: ['(e^x/2)(sinx+cosx)+C', 'e^x sinx+C', 'e^x cosx+C', 'e^x(sinx-cosx)+C'], correctIndex: 0, explanation: 'អាំងតេក្រាលដោយផ្នែក' },
+                ],
+                'រូបវិទ្យា (Physics)': [
+                    { points: 75, timeLimit: 90, q: 'ថាមពលស៊ីនេទិច?', options: ['E=mgh', 'E=½mv²', 'E=Pt', 'E=Fd'], correctIndex: 1, explanation: 'E_k = ½mv²' },
+                    { points: 75, timeLimit: 90, q: 'រលកពន្លឺជារលកប្រភេទ?', options: ['បណ្តោយ', 'ទទឹង', 'មេកានិច', 'សំឡេង'], correctIndex: 1, explanation: 'រលកអេឡិចត្រូ = ទទឹង' },
+                    { points: 75, timeLimit: 90, q: 'ច្បាប់ទី២ញូតុន: F=?', options: ['ma', 'm/a', 'mv', 'mg'], correctIndex: 0, explanation: 'F=ma' },
+                    { points: 75, timeLimit: 90, q: 'ឯកតាអាំងឌុចតង់?', options: ['ហ្វារ៉ា', 'ហង់រី', 'អូម', 'តេស្លា'], correctIndex: 1, explanation: 'Henry (H)' },
+                    { points: 75, timeLimit: 90, q: 'U = Umax/√2, Umax=220√2 → U=?', options: ['220 V', '110 V', '311 V', '440 V'], correctIndex: 0, explanation: 'U=220 V' },
+                    { points: 75, timeLimit: 90, q: 'កម្លាំងទំនាញអាស្រ័យលើ?', options: ['ម៉ាស និងចម្ងាយ', 'តែម៉ាស', 'តែចម្ងាយ', 'ទំហំ'], correctIndex: 0, explanation: 'F=Gm₁m₂/r²' },
+                    { points: 75, timeLimit: 90, q: 'P=?', options: ['F/A', 'Fd', 'mv', 'mgh'], correctIndex: 0, explanation: 'P=F/A' },
+                    { points: 75, timeLimit: 90, q: 'ឯកតាកម្លាំង?', options: ['ញូតុន', 'ជូល', 'វ៉ាត់', 'ប៉ាស្កាល់'], correctIndex: 0, explanation: 'N' },
+                    { points: 75, timeLimit: 90, q: 'រលកសំឡេងជាប្រភេទ?', options: ['បណ្តោយ', 'ទទឹង', 'អេឡិចត្រូ', 'ទំនាញ'], correctIndex: 0, explanation: 'សំឡេងជារលកបណ្តោយ' },
+                    { points: 75, timeLimit: 90, q: 'កំដៅជាក់លាក់ទឹក?', options: ['4200 J/kg·K', '2100', '1000', '500'], correctIndex: 0, explanation: 'c_water≈4200' },
+                    { points: 75, timeLimit: 90, q: 'ច្បាប់អូម: V=?', options: ['IR', 'I/R', 'R/I', 'VI'], correctIndex: 0, explanation: 'V=IR' },
+                    { points: 75, timeLimit: 90, q: 'P=?', options: ['VI', 'I²R', 'V²/R', 'ទាំងអស់'], correctIndex: 3, explanation: 'P=VI=I²R=V²/R' },
+                    { points: 75, timeLimit: 90, q: 'ល្បឿនពន្លឺក្នុងខ្យល់?', options: ['3×10⁸ m/s', '3×10⁶', '3×10⁵', '3×10⁷'], correctIndex: 0, explanation: 'c=3×10⁸ m/s' },
+                    { points: 75, timeLimit: 90, q: 'សន្ទុះ p=?', options: ['mv', 'ma', 'Ft', 'mgh'], correctIndex: 0, explanation: 'p=mv' },
+                    { points: 75, timeLimit: 90, q: 'អ៊ីយ៉ុងវិជ្ជមាន?', options: ['បាត់អេឡិចត្រុង', 'បាត់ប្រូតុង', 'អេឡិចត្រុងលើស', 'អព្យាក្រឹត'], correctIndex: 0, explanation: 'បាត់អេឡិចត្រុង' },
+                    { points: 75, timeLimit: 90, q: 'ថាមពលស្ថានីយ៍?', options: ['mgh', '½mv²', 'Pt', 'Fd'], correctIndex: 0, explanation: 'E_p = mgh' },
+                    { points: 75, timeLimit: 90, q: 'រូបមន្តល្បឿនមុំ?', options: ['ω=Δθ/Δt', 'ω=v/r', 'ω=2πf', 'ទាំងអស់'], correctIndex: 3, explanation: 'រូបមន្តល្បឿនមុំ' },
+                    { points: 75, timeLimit: 90, q: 'ឯកតានៃប្រេកង់?', options: ['Hz', 's⁻¹', 'rpm', 'ទាំងអស់'], correctIndex: 3, explanation: 'ប្រេកង់ឯកតា Hz' },
+                ],
+                'គីមីវិទ្យា (Chemistry)': [
+                    { points: 75, timeLimit: 90, q: 'pH អាស៊ីតខ្លាំង?', options: ['=7', '>7', '<7', '=14'], correctIndex: 2, explanation: 'pH<7' },
+                    { points: 75, timeLimit: 90, q: 'IUPAC នៃ CH₃CH₂OH?', options: ['មេតាណុល', 'អេតាណុល', 'ប្រូប៉ាណុល', 'ប៊ុយតាណុល'], correctIndex: 1, explanation: 'អេតាណុល' },
+                    { points: 75, timeLimit: 90, q: 'អាស៊ីត-បាសបង្កើត?', options: ['ទឹក+ឧស្ម័ន', 'អំបិល+ទឹក', 'អាស៊ីតថ្មី', 'អុកស៊ីសែន'], correctIndex: 1, explanation: 'អំបិល+ទឹក' },
+                    { points: 75, timeLimit: 90, q: 'Zn + HCl → ?', options: ['ZnCl₂ + H₂', 'ZnCl₂ + O₂', 'ZnO + Cl₂', 'ZnH₂ + Cl₂'], correctIndex: 0, explanation: 'Zn+2HCl→ZnCl₂+H₂' },
+                    { points: 75, timeLimit: 90, q: 'កាតាលីករមានតួនាទី?', options: ['បន្ថយ', 'បង្កើនល្បឿន', 'បញ្ឈប់', 'ប្តូរលទ្ធផល'], correctIndex: 1, explanation: 'បង្កើនល្បឿន' },
+                    { points: 75, timeLimit: 90, q: 'សមាសធាតុសរីរាង្គ?', options: ['NaCl', 'CO₂', 'CH₄', 'H₂O'], correctIndex: 2, explanation: 'CH₄' },
+                    { points: 75, timeLimit: 90, q: 'កាបូនមានប្រូតុង?', options: ['6', '12', '14', '8'], correctIndex: 0, explanation: 'Z=6' },
+                    { points: 75, timeLimit: 90, q: 'ចំណងគីមីខ្លាំងជាងគេ?', options: ['អ៊ីយ៉ុង', 'កូវ៉ាលេន', 'អ៊ីដ្រូសែន', 'វ៉ាន់ដេវ៉ាល់'], correctIndex: 1, explanation: 'កូវ៉ាលេន' },
+                    { points: 75, timeLimit: 90, q: 'H₂O ឈ្មោះ?', options: ['ទឹក', 'អ៊ីដ្រូសែន', 'អុកស៊ីសែន', 'អ៊ីដ្រូសែនឌីអុកស៊ីត'], correctIndex: 0, explanation: 'ទឹក' },
+                    { points: 75, timeLimit: 90, q: 'អុកស៊ីតកម្ម = ?', options: ['បាត់អេឡិចត្រុង', 'ទទួលអេឡិចត្រុង', 'បាត់ប្រូតុង', 'ទទួលប្រូតុង'], correctIndex: 0, explanation: 'បាត់អេឡិចត្រុង' },
+                    { points: 75, timeLimit: 90, q: 'កាត់បន្ថយ = ?', options: ['បាត់អេឡិចត្រុង', 'ទទួលអេឡិចត្រុង', 'បាត់អុកស៊ីសែន', 'ទទួលអុកស៊ីសែន'], correctIndex: 1, explanation: 'ទទួលអេឡិចត្រុង' },
+                    { points: 75, timeLimit: 90, q: 'រូបមន្តអាម៉ូញាក់?', options: ['NH₃', 'NO₂', 'N₂O', 'NH₄'], correctIndex: 0, explanation: 'អាម៉ូញាក់ NH₃' },
+                    { points: 75, timeLimit: 90, q: 'ប្រតិកម្មអុកស៊ីតកម្ម-កាត់បន្ថយ ជាប្រតិកម្ម?', options: ['Redox', 'អាស៊ីត-បាស', 'ទឹកភ្លៀង', 'ពន្លឺ'], correctIndex: 0, explanation: 'Redox = អុកស៊ីតកម្ម-កាត់បន្ថយ' },
+                ],
+                'ជីវវិទ្យា (Biology)': [
+                    { points: 75, timeLimit: 90, q: 'មនុស្សមានក្រូម៉ូសូម?', options: ['46', '48', '44', '23'], correctIndex: 0, explanation: '46' },
+                    { points: 75, timeLimit: 90, q: 'ម៉ូលេគុលផ្ទុកព័ត៌មានហ្សែន?', options: ['RNA', 'DNA', 'ប្រូតេអ៊ីន', 'លីពីត'], correctIndex: 1, explanation: 'DNA' },
+                    { points: 75, timeLimit: 90, q: 'ការចម្លង DNA កើតឡើងនៅ?', options: ['ស៊ីតូប្លាស', 'រីបូសូម', 'ភ្នាស', 'ណ្វាយយ៉ូ'], correctIndex: 3, explanation: 'ណ្វាយយ៉ូ' },
+                    { points: 75, timeLimit: 90, q: 'កូដុងនីមួយៗមានបាស?', options: ['2', '3', '4', '5'], correctIndex: 1, explanation: '3' },
+                    { points: 75, timeLimit: 90, q: 'ការបកប្រែកូដកើតឡើងនៅ?', options: ['ណ្វាយយ៉ូ', 'រីបូសូម', 'ភ្នាស', 'លីសូម'], correctIndex: 1, explanation: 'រីបូសូម' },
+                    { points: 75, timeLimit: 90, q: 'អង់ស៊ីមមានតួនាទី?', options: ['បង្កើនល្បឿន', 'បន្ថយ', 'បំផ្លាញ', 'ផលិតថាមពល'], correctIndex: 0, explanation: 'កាតាលីករជីវសាស្រ្ត' },
+                    { points: 75, timeLimit: 90, q: 'រស្មីសំយោគកើតឡើងនៅ?', options: ['ម៉ាយតូខុនឌ្រី', 'ក្លរ៉ូប្លាស', 'រីបូសូម', 'ណ្វាយយ៉ូ'], correctIndex: 1, explanation: 'ក្លរ៉ូប្លាស' },
+                    { points: 75, timeLimit: 90, q: 'ការដកដង្ហើមកោសិកាកើតឡើងនៅ?', options: ['ម៉ាយតូខុនឌ្រី', 'ក្លរ៉ូប្លាស', 'រីបូសូម', 'ភ្នាស'], correctIndex: 0, explanation: 'ម៉ាយតូខុនឌ្រី' },
+                    { points: 75, timeLimit: 90, q: 'ប្រូតេអ៊ីនសំយោគនៅ?', options: ['រីបូសូម', 'ណ្វាយយ៉ូ', 'ម៉ាយតូខុនឌ្រី', 'ក្លរ៉ូប្លាស'], correctIndex: 0, explanation: 'រីបូសូមផលិតប្រូតេអ៊ីន' },
+                    { points: 75, timeLimit: 90, q: 'ហ្សែនជាអ្វី?', options: ['ឯកតាតំណពូជ', 'ក្រូម៉ូសូម', 'DNA', 'RNA'], correctIndex: 0, explanation: 'ហ្សែនជាឯកតាតំណពូជ' },
+                ],
+                'អក្សរសាស្ត្រខ្មែរ (Khmer)': [
+                    { points: 75, timeLimit: 90, q: 'ផ្កាស្រពោន និពន្ធដោយអ្នកណា?', options: ['ញ៉ុក ថែម', 'នូ ហាច', 'រីម គីន', 'ឌឹក គាម'], correctIndex: 1, explanation: 'នូ ហាច' },
+                    { points: 75, timeLimit: 90, q: 'កុលាបប៉ៃលិន ជាប្រភេទអ្វី?', options: ['រឿងល្ខោន', 'ប្រលោមលោកទំនើប', 'កំណាព្យ', 'រឿងព្រេង'], correctIndex: 1, explanation: 'ប្រលោមលោកទំនើប' },
+                    { points: 75, timeLimit: 90, q: 'ទុំទាវ ស្ថិតក្នុងចលនាអ្វី?', options: ['ព្រហ្មញ្ញនិយម', 'ពុទ្ធនិយម', 'ខេមរនិយម', 'បរទេសនិយម'], correctIndex: 2, explanation: 'ខេមរនិយម' },
+                    { points: 75, timeLimit: 90, q: 'អ្នកនិពន្ធកុលាបប៉ៃលិន?', options: ['នូ ហាច', 'ញ៉ុក ថែម', 'ភិក្ខុសោម', 'ឌឹក គាម'], correctIndex: 1, explanation: 'ញ៉ុក ថែម' },
+                    { points: 75, timeLimit: 90, q: 'ផ្កាស្រពោន ឆ្នាំបោះពុម្ព?', options: ['១៩៤៣', '១៩៤៧', '១៩៥០', '១៩៥៣'], correctIndex: 1, explanation: '១៩៤៧' },
+                    { points: 75, timeLimit: 90, q: 'កុលាបប៉ៃលិន ឆ្នាំបោះពុម្ព?', options: ['១៩៣៦', '១៩៤៣', '១៩៥៥', '១៩៦០'], correctIndex: 1, explanation: '១៩៤៣' },
+                    { points: 75, timeLimit: 90, q: 'ទុំទាវ បទកាកគតិ និពន្ធឆ្នាំ?', options: ['១៩១៥', '១៩៤៣', '១៩៤៧', '១៩៥៣'], correctIndex: 0, explanation: '១៩១៥' },
+                    { points: 75, timeLimit: 90, q: 'អ្នកនិពន្ធ "រឿងព្រេងខ្មែរ"?', options: ['ញ៉ុក ថែម', 'នូ ហាច', 'ភិក្ខុសោម', 'ហែម សៀង'], correctIndex: 3, explanation: 'ហែម សៀង' },
+                    { points: 75, timeLimit: 90, q: 'រឿង "ព្រះឥន្ទ្រិយ" ជាអ្វី?', options: ['ប្រលោមលោក', 'រឿងព្រេង', 'កំណាព្យ', 'រឿងភាគ'], correctIndex: 1, explanation: 'រឿងព្រេង' },
+                    { points: 75, timeLimit: 90, q: 'អ្នកនិពន្ធ "ស្នេហាសង្គ្រាម"?', options: ['ញ៉ុក ថែម', 'នូ ហាច', 'ភិក្ខុសោម', 'ចាប ផិន'], correctIndex: 3, explanation: 'ចាប ផិន' },
+                    { points: 75, timeLimit: 90, q: 'រឿង "ពិភក្តី" និពន្ធដោយ?', options: ['ញ៉ុក ថែម', 'នូ ហាច', 'ភិក្ខុសោម', 'ព្រះសង្ឃរាជ'], correctIndex: 2, explanation: 'ភិក្ខុសោម' },
+                    { points: 75, timeLimit: 90, q: 'ស្នាដៃរបស់នូ ហាច?', options: ['ផ្កាស្រពោន', 'កុលាបប៉ៃលិន', 'ទុំទាវ', 'រឿងព្រេង'], correctIndex: 0, explanation: 'នូ ហាចនិពន្ធ ផ្កាស្រពោន' },
+                    { points: 75, timeLimit: 90, q: 'អក្សរសិល្ប៍ខ្មែរសម័យអង្គរភាគច្រើនជាប្រភេទ?', options: ['សាសនា', 'សង្គម', 'នយោបាយ', 'កំប្លែង'], correctIndex: 0, explanation: 'សម័យអង្គរផ្តោតសាសនា' },
+                ],
+                'ប្រវត្តិវិទ្យា (History)': [
+                    { points: 50, timeLimit: 75, q: 'ប្រាសាទអង្គរវត្តកសាងដោយស្តេច?', options: ['ជ័យវរ្ម័នទី៧', 'សូរ្យវរ្ម័នទី២', 'សូរ្យវរ្ម័នទី១', 'បុទុមរាជា'], correctIndex: 1, explanation: 'សូរ្យវរ្ម័នទី២' },
+                    { points: 50, timeLimit: 75, q: 'សង្គ្រាមត្រជាក់រវាង?', options: ['អាល្លឺម៉ង់-បារាំង', 'អាមេរិក-សូវៀត', 'អង់គ្លេស-ចិន', 'ជប៉ុន-អាមេរិក'], correctIndex: 1, explanation: 'អាមេរិក-សូវៀត' },
+                    { points: 50, timeLimit: 75, q: 'កម្ពុជាទទួលឯករាជ្យឆ្នាំ?', options: ['១៩៤៥', '១៩៥៣', '១៩៧០', '១៩៩៣'], correctIndex: 1, explanation: '១៩៥៣' },
+                    { points: 50, timeLimit: 75, q: 'របបខ្មែរក្រហមគ្រប់គ្រងពី?', options: ['១៩៧០-១៩៧៥', '១៩៧៥-១៩៧៩', '១៩៧៩-១៩៨៩', '១៩៩៣-១៩៩៨'], correctIndex: 1, explanation: '១៩៧៥-១៩៧៩' },
+                    { points: 50, timeLimit: 75, q: 'អាស៊ានបង្កើតឆ្នាំ?', options: ['១៩៥៣', '១៩៦៧', '១៩៧៥', '១៩៩៩'], correctIndex: 1, explanation: '១៩៦៧' },
+                    { points: 50, timeLimit: 75, q: 'UN បង្កើតឆ្នាំ?', options: ['១៩១៨', '១៩៤៥', '១៩៥៣', '១៩៩១'], correctIndex: 1, explanation: '១៩៤៥' },
+                    { points: 50, timeLimit: 75, q: 'សន្និសីទក្រុងហ្សឺណែវឆ្នាំ?', options: ['១៩៤៥', '១៩៥៤', '១៩៧៥', '១៩៩១'], correctIndex: 1, explanation: '១៩៥៤' },
+                    { points: 50, timeLimit: 75, q: 'កិច្ចព្រមព្រៀងប៉ារីសឆ្នាំ?', options: ['២៣ តុលា ១៩៩១', '៩ វិច្ឆិកា ១៩៥៣', '៧ មករា ១៩៧៩', '២៣ ធ្នូ ១៩៩៨'], correctIndex: 0, explanation: '២៣ តុលា ១៩៩១' },
+                    { points: 50, timeLimit: 75, q: 'សង្គ្រាមលោកលើកទី២ ចាប់ផ្តើមឆ្នាំ?', options: ['១៩៣៩', '១៩៤០', '១៩៤១', '១៩៤៥'], correctIndex: 0, explanation: '១៩៣៩' },
+                    { points: 50, timeLimit: 75, q: 'ប្រទេសកម្ពុជាចូលជាសមាជិកអាស៊ានឆ្នាំ?', options: ['១៩៩៥', '១៩៩៧', '១៩៩៩', '២០០១'], correctIndex: 2, explanation: '១៩៩៩' },
+                ],
+                'ភាសាអង់គ្លេស (English)': [
+                    { points: 50, timeLimit: 60, q: 'She ____ to school yesterday.', options: ['go', 'went', 'has go', 'going'], correctIndex: 1, explanation: 'Past simple' },
+                    { points: 50, timeLimit: 60, q: 'They ____ English for 5 years.', options: ['study', 'are studying', 'have been studying', 'will study'], correctIndex: 2, explanation: 'Present perfect continuous' },
+                    { points: 50, timeLimit: 60, q: 'If I ____ you, I would study harder.', options: ['am', 'was', 'were', 'be'], correctIndex: 2, explanation: 'Type 2 conditional' },
+                    { points: 50, timeLimit: 60, q: 'The fish ____ by the cat.', options: ['is eaten', 'was eaten', 'has been eaten', 'eats'], correctIndex: 1, explanation: 'Past passive' },
+                    { points: 50, timeLimit: 60, q: 'Interested ____ learning languages.', options: ['on', 'in', 'at', 'with'], correctIndex: 1, explanation: 'interested in' },
+                    { points: 50, timeLimit: 60, q: 'What is the past tense of "run"?', options: ['ran', 'runned', 'run', 'running'], correctIndex: 0, explanation: 'run → ran' },
+                    { points: 50, timeLimit: 60, q: 'Choose the correct article: ____ apple', options: ['a', 'an', 'the', 'none'], correctIndex: 1, explanation: 'an apple' },
+                    { points: 50, timeLimit: 60, q: 'She is ____ than her sister.', options: ['tall', 'taller', 'tallest', 'more tall'], correctIndex: 1, explanation: 'Comparative taller' },
+                ]
+            },
+            social: {
+                'អក្សរសាស្ត្រខ្មែរ (Khmer)': [
+                    { points: 125, timeLimit: 150, q: 'ផ្កាស្រពោន និពន្ធដោយអ្នកណា?', options: ['ញ៉ុក ថែម', 'នូ ហាច', 'រីម គីន', 'ឌឹក គាម'], correctIndex: 1, explanation: 'នូ ហាច' },
+                    { points: 125, timeLimit: 150, q: 'កុលាបប៉ៃលិន ជាប្រភេទអ្វី?', options: ['រឿងល្ខោន', 'ប្រលោមលោកទំនើប', 'កំណាព្យ', 'រឿងព្រេង'], correctIndex: 1, explanation: 'ប្រលោមលោកទំនើប' },
+                    { points: 125, timeLimit: 150, q: 'ទុំទាវ ស្ថិតក្នុងចលនាអ្វី?', options: ['ព្រហ្មញ្ញនិយម', 'ពុទ្ធនិយម', 'ខេមរនិយម', 'បរទេសនិយម'], correctIndex: 2, explanation: 'ខេមរនិយម' },
+                    { points: 125, timeLimit: 150, q: 'អ្នកនិពន្ធកុលាបប៉ៃលិន?', options: ['នូ ហាច', 'ញ៉ុក ថែម', 'ភិក្ខុសោម', 'ឌឹក គាម'], correctIndex: 1, explanation: 'ញ៉ុក ថែម' },
+                    { points: 125, timeLimit: 150, q: 'ផ្កាស្រពោន ឆ្នាំបោះពុម្ព?', options: ['១៩៤៣', '១៩៤៧', '១៩៥០', '១៩៥៣'], correctIndex: 1, explanation: '១៩៤៧' },
+                    { points: 125, timeLimit: 150, q: 'កុលាបប៉ៃលិន ឆ្នាំបោះពុម្ព?', options: ['១៩៣៦', '១៩៤៣', '១៩៥៥', '១៩៦០'], correctIndex: 1, explanation: '១៩៤៣' },
+                    { points: 125, timeLimit: 150, q: 'ទុំទាវ បទកាកគតិ និពន្ធឆ្នាំ?', options: ['១៩១៥', '១៩៤៣', '១៩៤៧', '១៩៥៣'], correctIndex: 0, explanation: '១៩១៥' },
+                    { points: 125, timeLimit: 150, q: 'អ្នកនិពន្ធ "រឿងព្រេងខ្មែរ"?', options: ['ញ៉ុក ថែម', 'នូ ហាច', 'ភិក្ខុសោម', 'ហែម សៀង'], correctIndex: 3, explanation: 'ហែម សៀង' },
+                    { points: 125, timeLimit: 150, q: 'រឿង "ព្រះឥន្ទ្រិយ" ជាអ្វី?', options: ['ប្រលោមលោក', 'រឿងព្រេង', 'កំណាព្យ', 'រឿងភាគ'], correctIndex: 1, explanation: 'រឿងព្រេង' },
+                    { points: 125, timeLimit: 150, q: 'អ្នកនិពន្ធ "ស្នេហាសង្គ្រាម"?', options: ['ញ៉ុក ថែម', 'នូ ហាច', 'ភិក្ខុសោម', 'ចាប ផិន'], correctIndex: 3, explanation: 'ចាប ផិន' },
+                    { points: 125, timeLimit: 150, q: 'រឿង "ពិភក្តី" និពន្ធដោយ?', options: ['ញ៉ុក ថែម', 'នូ ហាច', 'ភិក្ខុសោម', 'ព្រះសង្ឃរាជ'], correctIndex: 2, explanation: 'ភិក្ខុសោម' },
+                    { points: 125, timeLimit: 150, q: 'ស្នាដៃរបស់នូ ហាច?', options: ['ផ្កាស្រពោន', 'កុលាបប៉ៃលិន', 'ទុំទាវ', 'រឿងព្រេង'], correctIndex: 0, explanation: 'នូ ហាចនិពន្ធ ផ្កាស្រពោន' },
+                    { points: 125, timeLimit: 150, q: 'អក្សរសិល្ប៍ខ្មែរសម័យអង្គរភាគច្រើនជាប្រភេទ?', options: ['សាសនា', 'សង្គម', 'នយោបាយ', 'កំប្លែង'], correctIndex: 0, explanation: 'សម័យអង្គរផ្តោតសាសនា' },
+                    { points: 125, timeLimit: 150, q: 'តួអង្គចៅចិត្រក្នុងរឿងអ្វី?', options: ['ផ្កាស្រពោន', 'កុលាបប៉ៃលិន', 'ទុំទាវ', 'រឿងព្រេង'], correctIndex: 1, explanation: 'ចៅចិត្រក្នុងកុលាបប៉ៃលិន' },
+                ],
+                'គណិតវិទ្យា (Math)': [
+                    { points: 75, timeLimit: 90, q: '\\(\\lim_{x\\to 0} \\frac{\\sin x}{x} = ?\\)', options: ['0', '1', '∞', '-1'], correctIndex: 1, explanation: '=1' },
+                    { points: 75, timeLimit: 90, q: 'Un = U1+(n-1)r ជារូបមន្ត?', options: ['ធរណីមាត្រ', 'នព្វន្ត', 'អនុគមន៍', 'លីមីត'], correctIndex: 1, explanation: 'ស្វីតនព្វន្ត' },
+                    { points: 75, timeLimit: 90, q: 'ចម្ងាយ A(2,3) និង B(5,7)', options: ['5', '7', '25', '12'], correctIndex: 0, explanation: '√(9+16)=5' },
+                    { points: 75, timeLimit: 90, q: 'មធ្យមភាគ 4,8,12,16', options: ['8', '10', '12', '14'], correctIndex: 1, explanation: '10' },
+                    { points: 75, timeLimit: 90, q: 'ផ្ទៃត្រីកោណកែងបាត6 កម្ពស់8', options: ['14', '24', '48', '10'], correctIndex: 1, explanation: '24' },
+                    { points: 75, timeLimit: 90, q: '\\(\\log_2 8 = ?\\)', options: ['2', '3', '4', '1'], correctIndex: 1, explanation: '2³=8' },
+                    { points: 75, timeLimit: 90, q: '\\(\\sin(π/6) = ?\\)', options: ['0', '1/2', '√2/2', '√3/2'], correctIndex: 1, explanation: 'sin30°=1/2' },
+                    { points: 75, timeLimit: 90, q: '\\(\\cos(π/4) = ?\\)', options: ['0', '√2/2', '1/2', '1'], correctIndex: 1, explanation: 'cos45°=√2/2' },
+                    { points: 75, timeLimit: 90, q: '\\(\\int 3x^2 dx = ?\\)', options: ['x³+C', '3x³+C', 'x³/3+C', '9x³+C'], correctIndex: 0, explanation: '∫3x² dx = x³+C' },
+                ],
+                'ប្រវត្តិវិទ្យា (History)': [
+                    { points: 75, timeLimit: 90, q: 'UN បង្កើតឆ្នាំ?', options: ['១៩១៨', '១៩៤៥', '១៩៥៣', '១៩៩១'], correctIndex: 1, explanation: '១៩៤៥' },
+                    { points: 75, timeLimit: 90, q: 'សន្និសីទក្រុងហ្សឺណែវឆ្នាំ?', options: ['១៩៤៥', '១៩៥៤', '១៩៧៥', '១៩៩១'], correctIndex: 1, explanation: '១៩៥៤' },
+                    { points: 75, timeLimit: 90, q: 'កិច្ចព្រមព្រៀងប៉ារីសឆ្នាំ?', options: ['២៣ តុលា ១៩៩១', '៩ វិច្ឆិកា ១៩៥៣', '៧ មករា ១៩៧៩', '២៣ ធ្នូ ១៩៩៨'], correctIndex: 0, explanation: '២៣ តុលា ១៩៩១' },
+                    { points: 75, timeLimit: 90, q: 'របបខ្មែរក្រហមគ្រប់គ្រងពី?', options: ['១៩៧០-១៩៧៥', '១៩៧៥-១៩៧៩', '១៩៧៩-១៩៨៩', '១៩៩៣-១៩៩៨'], correctIndex: 1, explanation: '១៩៧៥-១៩៧៩' },
+                    { points: 75, timeLimit: 90, q: 'អាស៊ានបង្កើតឆ្នាំ?', options: ['១៩៥៣', '១៩៦៧', '១៩៧៥', '១៩៩១'], correctIndex: 1, explanation: '១៩៦៧' },
+                    { points: 75, timeLimit: 90, q: 'សង្គ្រាមលោកលើកទី២ ចាប់ផ្តើមឆ្នាំ?', options: ['១៩៣៩', '១៩៤០', '១៩៤១', '១៩៤៥'], correctIndex: 0, explanation: '១៩៣៩' },
+                    { points: 75, timeLimit: 90, q: 'ប្រទេសកម្ពុជាចូលជាសមាជិកអាស៊ានឆ្នាំ?', options: ['១៩៩៥', '១៩៩៧', '១៩៩៩', '២០០១'], correctIndex: 2, explanation: '១៩៩៩' },
+                ],
+                'ភូមិវិទ្យា (Geography)': [
+                    { points: 75, timeLimit: 90, q: 'ខេត្តធំជាងគេនៅកម្ពុជា?', options: ['បាត់ដំបង', 'មណ្ឌលគីរី', 'រតនគីរី', 'សៀមរាប'], correctIndex: 1, explanation: 'មណ្ឌលគីរី' },
+                    { points: 75, timeLimit: 90, q: 'បឹងទន្លេសាបរដូវវស្សាទំហំ?', options: ['៣,០០០ km²', '១៥,០០០ km²', '៥០,០០០ km²', '៥,០០០ km²'], correctIndex: 1, explanation: '១៥,០០០ km²' },
+                    { points: 75, timeLimit: 90, q: 'កំពូលភ្នំខ្ពស់ជាងគេនៅកម្ពុជា?', options: ['ឱរ៉ាល់', 'បូកគោ', 'គូលែន', 'ដងរែក'], correctIndex: 0, explanation: 'ឱរ៉ាល់' },
+                    { points: 75, timeLimit: 90, q: 'ផ្ទៃដីកម្ពុជាសរុប?', options: ['១៨១,០៣៥', '២១០,២៥០', '១៥០,៨០០', '១២០,៤០០'], correctIndex: 0, explanation: '១៨១,០៣៥' },
+                    { points: 75, timeLimit: 90, q: 'ទន្លេមេគង្គហូរកាត់កម្ពុជាប្រវែង?', options: ['300 km', '500 km', '800 km', '1200 km'], correctIndex: 1, explanation: 'ប្រហែល ៥០០ km' },
+                    { points: 75, timeLimit: 90, q: 'ខេត្តណាមានប្រាសាទអង្គរ?', options: ['សៀមរាប', 'បាត់ដំបង', 'កំពង់ធំ', 'តាកែវ'], correctIndex: 0, explanation: 'សៀមរាប' },
+                    { points: 75, timeLimit: 90, q: 'ភ្នំដងរែកស្ថិតនៅទិស?', options: ['ខាងជើង', 'ខាងត្បូង', 'ខាងកើត', 'ខាងលិច'], correctIndex: 0, explanation: 'ខាងជើង' },
+                ],
+                'សីលធម៌-ពលរដ្ឋវិទ្យា (Moral-Civics)': [
+                    { points: 75, timeLimit: 90, q: 'រដ្ឋធម្មនុញ្ញកម្ពុជាបច្ចុប្បន្នឆ្នាំ?', options: ['១៩៩៣', '១៩៧៩', '១៩៨៩', '១៩៩៨'], correctIndex: 0, explanation: '១៩៩៣' },
+                    { points: 75, timeLimit: 90, q: 'អំណាចកំពូលទាំង៣?', options: ['រាជរដ្ឋាភិបាល, តុលាការ, ប៉ូលីស', 'នីតិប្បញ្ញត្តិ, នីតិប្រតិបត្តិ, តុលាការ', 'រដ្ឋសភា, ព្រឹទ្ធសភា, សាលាក្រុង', 'គណបក្ស, នាយករដ្ឋមន្ត្រី, ប្រធានសភា'], correctIndex: 1, explanation: 'នីតិប្បញ្ញត្តិ, នីតិប្រតិបត្តិ, តុលាការ' },
+                    { points: 75, timeLimit: 90, q: 'សីលធម៌មានន័យ?', options: ['ច្បាប់រដ្ឋ', 'វិធានរស់នៅប្រកបគុណធម៌', 'ទោសទណ្ឌ', 'គោរពសាសនា'], correctIndex: 1, explanation: 'វិធានរស់នៅប្រកបគុណធម៌' },
+                    { points: 75, timeLimit: 90, q: 'អាយុបោះឆ្នោតផ្លូវការ?', options: ['១៦', '១៨', '២០', '២១'], correctIndex: 1, explanation: '១៨ឆ្នាំ' },
+                    { points: 75, timeLimit: 90, q: 'UDHR អនុម័តឆ្នាំ?', options: ['១៩៤៥', '១៩៤៨', '១៩៥៣', '១៩៩៣'], correctIndex: 1, explanation: '១៩៤៨' },
+                ],
+                'ផែនដី និងបរិស្ថានវិទ្យា (Earth & Env)': [
+                    { points: 50, timeLimit: 75, q: 'ស្រទាប់បរិយាកាសជិតផែនដីជាងគេ?', options: ['ស្ត្រាតូ', 'ត្រូប៉ូ', 'មេសូ', 'ថែម៉ូ'], correctIndex: 1, explanation: 'ត្រូប៉ូស្វ៊ែរ' },
+                    { points: 50, timeLimit: 75, q: 'ឧស្ម័នផ្ទះកញ្ចក់ចម្បង?', options: ['អុកស៊ីសែន', 'អាសូត', 'CO₂', 'អ៊ីដ្រូសែន'], correctIndex: 2, explanation: 'CO₂' },
+                    { points: 50, timeLimit: 75, q: 'រញ្ជួយដីកើតឡើងដោយសារ?', options: ['ផ្លាកតិចតូនិច', 'ជំនោរ', 'សីតុណ្ហភាព', 'ខ្យល់'], correctIndex: 0, explanation: 'ចលនាផ្លាកតិចតូនិច' },
+                    { points: 50, timeLimit: 75, q: 'ភពជិតព្រះអាទិត្យជាងគេ?', options: ['អង្គារ', 'សុក្រ', 'ពុធ', 'ផែនដី'], correctIndex: 2, explanation: 'ភពពុធ' },
+                    { points: 50, timeLimit: 75, q: 'ស្រទាប់អូហ្សូនស្ថិតនៅស្រទាប់ណា?', options: ['ត្រូប៉ូ', 'ស្ត្រាតូ', 'មេសូ', 'ថែម៉ូ'], correctIndex: 1, explanation: 'ស្ត្រាតូស្វ៊ែរ' },
+                ],
+                'ភាសាអង់គ្លេស (English)': [
+                    { points: 50, timeLimit: 60, q: 'If it rains, we ____ stay at home.', options: ['would', 'will', 'are', 'went'], correctIndex: 1, explanation: 'will' },
+                    { points: 50, timeLimit: 60, q: 'She enjoys ____ to music.', options: ['listen', 'listening', 'to listen', 'listened'], correctIndex: 1, explanation: 'enjoy + ing' },
+                    { points: 50, timeLimit: 60, q: 'I have not seen him ____ last month.', options: ['for', 'since', 'during', 'ago'], correctIndex: 1, explanation: 'since' },
+                    { points: 50, timeLimit: 60, q: 'The fish ____ by the cat.', options: ['is eaten', 'was eaten', 'has been eaten', 'eats'], correctIndex: 1, explanation: 'was eaten' },
+                    { points: 50, timeLimit: 60, q: 'Interested ____ learning languages.', options: ['on', 'in', 'at', 'with'], correctIndex: 1, explanation: 'in' },
+                ]
+            }
+        };
+
+        const scoreWeights = { science: [125, 75, 75, 75, 75, 50, 50], social: [125, 75, 75, 75, 75, 50, 50] };
+        const subjectsByStream = { science: ['គណិតវិទ្យា (Math)', 'រូបវិទ្យា (Physics)', 'គីមីវិទ្យា (Chemistry)', 'ជីវវិទ្យា (Biology)', 'អក្សរសាស្ត្រខ្មែរ (Khmer)', 'ប្រវត្តិវិទ្យា (History)', 'ភាសាអង់គ្លេស (English)'], social: ['អក្សរសាស្ត្រខ្មែរ (Khmer)', 'គណិតវិទ្យា (Math)', 'ប្រវត្តិវិទ្យា (History)', 'ភូមិវិទ្យា (Geography)', 'សីលធម៌-ពលរដ្ឋវិទ្យា (Moral-Civics)', 'ផែនដី និងបរិស្ថានវិទ្យា (Earth & Env)', 'ភាសាអង់គ្លេស (English)'] };
+        const essayPrompts = [
+            { year: '២០២៣ (សង្គម)', topic: '«ការអប់រំទូន្មានរបស់មាតាបិតាជាពន្លឺបំភ្លឺផ្លូវកូនឱ្យដើរទៅរកសេចក្តីសុខសេចក្តីចម្រើន។» ចូរពន្យល់ដោយលើកយកតួអង្គចៅចិត្រក្នុងរឿងកុលាបប៉ៃលិនមកបង្ហាញ។' },
+            { year: '២០២៣ (វិទ្យាសាស្ត្រ)', topic: '«សីលធម៌ និងការចេះដឹង គឺជាទ្រព្យជាប់ខ្លួនរបស់មនុស្សម្នាក់ៗ។» ចូរពន្យល់ដោយលើកយកតួអង្គចៅចិត្រក្នុងរឿងកុលាបប៉ៃលិនមកបង្ហាញ។' },
+            { year: '២០២២ (វិទ្យាសាស្ត្រ)', topic: '«ការរៀនសូត្រមិនមែនបញ្ចប់ត្រឹមថ្នាក់រៀននោះទេ គឺសិក្សាអស់មួយជីវិត។» ចូរពន្យល់ដោយយកឧទាហរណ៍ជាក់ស្តែងក្នុងសង្គមមកបញ្ជាក់។' },
+            { year: '២០២២ (សង្គម)', topic: '«សៀវភៅគឺជាមិត្តដ៏ល្អបំផុតរបស់មនុស្សគ្រប់រូប និងជាឃ្លាំងផ្ទុកនូវចំណេះវិជ្ជាដែលមិនចេះរីងស្ងួត។» ចូរពន្យល់។' },
+            { year: '២០២០', topic: '«យុវជនជាសសរទ្រូងនៃប្រទេសជាតិ។ ដើម្បីក្លាយជាសសរទ្រូងដ៏រឹងមាំ យុវជនត្រូវតែជៀសឆ្ងាយពីគ្រឿងញៀន និងអំពើអបាយមុខផ្សេងៗ។» ចូរពន្យល់។' },
+            { year: '២០១៩', topic: '«សេចក្តីព្យាយាមគង់បានសម្រេច។» ចូរពន្យល់ដោយលើកយកតួអង្គចៅចិត្រក្នុងរឿងកុលាបប៉ៃលិនមកបង្ហាញ។' },
+            { year: '២០១៨', topic: '«តម្លៃនៃមនុស្សស្ថិតនៅលើការចេះដឹង និងសីលធម៌នៃការរស់នៅ។» ចូរពន្យល់។' },
+            { year: '២០១៧', topic: '«ការអប់រំជាគន្លឹះនៃភាពជោគជ័យ។» ចូរពន្យល់។' },
+            { year: '២០១៦', topic: '«សង្គមជាតិរីកចម្រើនបាន អាស្រ័យលើយុវជន។» ចូរពន្យល់។' },
+            { year: '២០១៥', topic: '«សន្តិភាពជាប្រយោជន៍ដ៏ឧត្តមបំផុតសម្រាប់មនុស្សជាតិ។» ចូរពន្យល់។' },
+            { year: '២០១៤', topic: '«គុណធម៌ជាទ្រព្យដ៏វិសេសរបស់មនុស្ស។» ចូរពន្យល់។' },
+            { year: '២០១៣', topic: '«ការខិតខំប្រឹងប្រែងនាំមកនូវជោគជ័យ។» ចូរពន្យល់។' },
+            { year: '២០១២', topic: '«គ្រួសារជាគ្រឹះនៃសង្គម។» ចូរពន្យល់។' },
+            { year: '២០១១', topic: '«វប្បធម៌ជាអត្តសញ្ញាណជាតិ។» ចូរពន្យល់។' },
+            { year: '២០១០', topic: '«ការរួបរួមគ្នាជាកម្លាំង។» ចូរពន្យល់។' },
+            { year: '២០០៩', topic: '«ស្នេហាជាតិជាគុណធម៌ខ្ពង់ខ្ពស់។» ចូរពន្យល់។' },
+        ];
+
+        let currentStream = 'science';
+        let currentQuestionIndex = 0;
+        let selectedOptionIndex = null;
+        let userAnswers = [];
+        let activeQuestions = [];
+        let quizMode = 'none';
+        let timerInterval = null;
+        let secondsRemaining = 0;
+        let currentSubjectIndex = -1;
+        let lastTimerSubjectName = null;
+        let currentSimStream = 'science';
+        let simScores = [125, 75, 75, 75, 75, 50, 50];
+        let selectedEssayPrompt = null;
+        let essaySubmissionType = 'text';
+        let base64ImageString = null;
+        let essayTimerInterval = null;
+        let essayTimeRemaining = 150 * 60;
+        let isEssayTimerRunning = false;
+        let lastGradedEssayScore = null;
+
+        function getTotalMaxPoints(stream) {
+            const weights = scoreWeights[stream] || scoreWeights.science;
+            return weights.reduce((a, b) => a + b, 0);
+        }
+
+        window.onload = function () {
+            const seed = Date.now() % 1000;
+            shuffleQuestions(seed);
+            generateNewEssayTopic();
+            renderSimSliders();
+            updateSimResults();
+        };
+
+        function shuffleQuestions(seed) {
+            for (const stream in questionsPool) {
+                for (const subject in questionsPool[stream]) {
+                    const arr = questionsPool[stream][subject];
+                    for (let i = arr.length - 1; i > 0; i--) {
+                        const j = (i * 7 + seed) % (i + 1);
+                        [arr[i], arr[j]] = [arr[j], arr[i]];
+                    }
+                }
+            }
+        }
+
+        function switchTab(tabId, btn) {
+            clearInterval(timerInterval);
+            document.querySelectorAll('.app-section').forEach(s => s.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            if (tabId === 'sim-tab') { renderSimSliders(); updateSimResults(); }
+            else if (tabId === 'quiz-tab') restartQuiz();
+        }
+
+        function setQuizMode(mode) {
+            quizMode = mode;
+            document.getElementById('mode-btn-none').classList.toggle('active', mode === 'none');
+            document.getElementById('mode-btn-real').classList.toggle('active', mode === 'real');
+        }
+
+        function startQuiz(stream) {
+            currentStream = stream;
+            currentQuestionIndex = 0;
+            currentSubjectIndex = 0;
+            userAnswers = [];
+            selectedOptionIndex = null;
+            clearInterval(timerInterval);
+
+            const pool = questionsPool[stream];
+            const subjects = subjectsByStream[stream];
+            const weights = scoreWeights[stream];
+            activeQuestions = [];
+
+            const shuffledSubjects = [...subjects];
+            for (let i = shuffledSubjects.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffledSubjects[i], shuffledSubjects[j]] = [shuffledSubjects[j], shuffledSubjects[i]];
+            }
+
+            shuffledSubjects.forEach((sub, subIdx) => {
+                const subQuestions = pool[sub];
+                let availableQ = JSON.parse(JSON.stringify(subQuestions));
+                for (let i = availableQ.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [availableQ[i], availableQ[j]] = [availableQ[j], availableQ[i]];
+                }
+                const count = Math.min(15, availableQ.length);
+                const perQuestionWeight = weights[subIdx] / count;
+                for (let i = 0; i < count; i++) {
+                    const qObj = availableQ[i];
+                    qObj.subjectName = sub;
+                    qObj.subjectIndex = subIdx;
+                    qObj.questionWeight = perQuestionWeight;
+                    activeQuestions.push(qObj);
+                }
+            });
+
+            document.getElementById('quiz-welcome').style.display = 'none';
+            document.getElementById('quiz-box').style.display = 'block';
+            document.getElementById('quiz-badge-text').textContent = stream === 'science' ? 'ថ្នាក់វិទ្យាសាស្ត្រ' : 'ថ្នាក់វិទ្យាសាស្ត្រសង្គម';
+            showQuestion();
+        }
+
+        function showQuestion() {
+            selectedOptionIndex = null;
+            document.getElementById('next-btn').disabled = true;
+            document.getElementById('q-explanation-box').classList.remove('active');
+
+            const q = activeQuestions[currentQuestionIndex];
+            document.getElementById('quiz-progress-text').textContent = `សំណួរទី ${currentQuestionIndex + 1} នៃ ${activeQuestions.length}`;
+            document.getElementById('quiz-progress-bar').style.width = ((currentQuestionIndex / activeQuestions.length) * 100) + '%';
+            document.getElementById('q-subject').textContent = q.subjectName + ` - ពិន្ទុ៖ ${q.questionWeight.toFixed(1)} - ម៉ោង៖ ${q.timeLimit}នាទី`;
+            document.getElementById('q-text').textContent = q.q;
+
+            const container = document.getElementById('q-options');
+            container.innerHTML = '';
+            q.options.forEach((opt, idx) => {
+                const item = document.createElement('div');
+                item.classList.add('option-item');
+                item.innerHTML = `<span class="option-label">${opt}</span><span class="option-status-icon"></span>`;
+                item.addEventListener('click', () => selectOption(idx));
+                container.appendChild(item);
+            });
+
+            if (quizMode === 'real') {
+                const timerEl = document.getElementById('quiz-timer');
+                timerEl.classList.add('active');
+                const currentSubName = q.subjectName;
+                if (currentSubName !== lastTimerSubjectName) {
+                    lastTimerSubjectName = currentSubName;
+                    currentSubjectIndex = q.subjectIndex;
+                    secondsRemaining = q.timeLimit * 60;
+                    updateTimerDisplay();
+                    clearInterval(timerInterval);
+                    timerInterval = setInterval(() => {
+                        secondsRemaining--;
+                        updateTimerDisplay();
+                        if (secondsRemaining <= 0) { clearInterval(timerInterval); autoSubmitSubjectOnTimeout(); }
+                    }, 1000);
+                }
+            } else {
+                document.getElementById('quiz-timer').classList.remove('active');
+                clearInterval(timerInterval);
+            }
+        }
+
+        function updateTimerDisplay() {
+            const m = Math.floor(secondsRemaining / 60);
+            const s = secondsRemaining % 60;
+            document.getElementById('quiz-timer').textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+        }
+
+        function autoSubmitSubjectOnTimeout() {
+            lastTimerSubjectName = null;
+            const currentSubName = activeQuestions[currentQuestionIndex].subjectName;
+            while (currentQuestionIndex < activeQuestions.length && activeQuestions[currentQuestionIndex].subjectName === currentSubName) {
+                if (selectedOptionIndex === null) {
+                    const q = activeQuestions[currentQuestionIndex];
+                    userAnswers.push({
+                        questionIndex: currentQuestionIndex,
+                        selectedIdx: -1,
+                        correctIdx: q.correctIndex,
+                        isCorrect: false,
+                        subject: q.subjectName,
+                        pointsEarned: 0,
+                        maxPoints: q.questionWeight,
+                        qText: q.q,
+                        explanation: q.explanation
+                    });
+                }
+                if (currentQuestionIndex < activeQuestions.length - 1 && activeQuestions[currentQuestionIndex + 1].subjectName === currentSubName) {
+                    currentQuestionIndex++;
+                } else break;
+            }
+            if (currentQuestionIndex < activeQuestions.length - 1) {
+                currentQuestionIndex++;
+                showQuestion();
+            } else {
+                document.getElementById('quiz-progress-bar').style.width = '100%';
+                showResults();
+            }
+        }
+
+        function selectOption(idx) {
+            if (selectedOptionIndex !== null) return;
+            selectedOptionIndex = idx;
+            const q = activeQuestions[currentQuestionIndex];
+            const correct = idx === q.correctIndex;
+            const items = document.querySelectorAll('.option-item');
+            items.forEach((item, i) => {
+                if (i === q.correctIndex) { item.classList.add('correct'); item.querySelector('.option-status-icon').textContent = '✓'; }
+                else if (i === idx) { item.classList.add('incorrect'); item.querySelector('.option-status-icon').textContent = '✗'; }
+            });
+            userAnswers.push({
+                questionIndex: currentQuestionIndex,
+                selectedIdx: idx,
+                correctIdx: q.correctIndex,
+                isCorrect: correct,
+                subject: q.subjectName,
+                pointsEarned: correct ? q.questionWeight : 0,
+                maxPoints: q.questionWeight,
+                qText: q.q,
+                explanation: q.explanation
+            });
+            document.getElementById('q-explanation-text').textContent = q.explanation;
+            document.getElementById('q-explanation-box').classList.add('active');
+            document.getElementById('next-btn').disabled = false;
+            document.getElementById('next-btn').textContent = (currentQuestionIndex === activeQuestions.length - 1) ? 'បង្ហាញលទ្ធផល' : 'សំណួរបន្ទាប់';
+        }
+
+        function nextQuestion() {
+            if (currentQuestionIndex < activeQuestions.length - 1) {
+                currentQuestionIndex++;
+                showQuestion();
+            } else {
+                document.getElementById('quiz-progress-bar').style.width = '100%';
+                showResults();
+            }
+        }
+
+        function calculateBacIIGrade(totalPoints) {
+            let grade = 'F', gpa = 0, color = '#ef4444';
+            if (totalPoints >= 427.5) { grade = 'A'; gpa = 4.0; color = '#10b981'; }
+            else if (totalPoints >= 380) { grade = 'B'; gpa = 3.5; color = '#00f2fe'; }
+            else if (totalPoints >= 332.5) { grade = 'C'; gpa = 3.0; color = '#3b82f6'; }
+            else if (totalPoints >= 285) { grade = 'D'; gpa = 2.0; color = '#ffb347'; }
+            else if (totalPoints >= 237.5) { grade = 'E'; gpa = 1.0; color = '#a855f7'; }
+            else { grade = 'F'; gpa = 0.0; color = '#f43f5e'; }
+            return { grade, gpa, color };
+        }
+
+        function showResults() {
+            clearInterval(timerInterval);
+            document.getElementById('quiz-box').style.display = 'none';
+            document.getElementById('results-box').style.display = 'block';
+
+            let total = 0;
+            userAnswers.forEach(a => total += a.pointsEarned);
+            const totalMax = getTotalMaxPoints(currentStream);
+            const stats = calculateBacIIGrade(total);
+            document.getElementById('result-grade-val').textContent = stats.grade;
+            document.getElementById('result-grade-val').style.color = stats.color;
+            document.getElementById('result-points-val').textContent = `${Math.round(total)} / ${totalMax}`;
+            document.getElementById('result-gpa-val').textContent = `GPA: ${stats.gpa.toFixed(1)}`;
+            document.getElementById('result-gpa-val').style.borderColor = stats.color;
+            document.getElementById('result-gpa-val').style.color = stats.color;
+
+            const circle = document.getElementById('result-progress');
+            const circumference = 440;
+            const progress = Math.min(total / totalMax, 1);
+            circle.style.strokeDashoffset = circumference - (circumference * progress);
+            circle.style.stroke = stats.color;
+            circle.style.filter = `drop-shadow(0 0 6px ${stats.color})`;
+
+            const subList = document.getElementById('results-subjects-list');
+            subList.innerHTML = '';
+            const subjects = subjectsByStream[currentStream];
+            subjects.forEach(sub => {
+                let earned = 0, max = 0;
+                userAnswers.forEach(a => { if (a.subject === sub) { earned += a.pointsEarned; max += a.maxPoints; } });
+                const row = document.createElement('div');
+                row.classList.add('subject-row');
+                row.innerHTML = `<span class="sub-name">${sub}</span><span class="sub-points">${Math.round(earned)} / ${Math.round(max)}</span>`;
+                subList.appendChild(row);
+            });
+
+            const reviewList = document.getElementById('review-list');
+            reviewList.innerHTML = '';
+            userAnswers.forEach((a, i) => {
+                const item = document.createElement('div');
+                item.classList.add('review-item');
+                item.innerHTML = `
+                    <div class="review-question">${i + 1}. [${a.subject}] ${a.qText}</div>
+                    <div class="review-status ${a.isCorrect ? 'correct' : 'incorrect'}">${a.isCorrect ? 'ឆ្លើយត្រូវ' : 'ឆ្លើយខុស / ហួសពេល'}</div>
+                    <div class="review-explanation">${a.explanation}</div>
+                `;
+                reviewList.appendChild(item);
+            });
+        }
+
+        function restartQuiz() {
+            clearInterval(timerInterval);
+            lastTimerSubjectName = null;
+            currentSubjectIndex = -1;
+            document.getElementById('results-box').style.display = 'none';
+            document.getElementById('quiz-welcome').style.display = 'block';
+            document.getElementById('quiz-box').style.display = 'none';
+        }
+
+        function switchSimStream(stream) {
+            currentSimStream = stream;
+            document.getElementById('sim-btn-science').classList.toggle('active', stream === 'science');
+            document.getElementById('sim-btn-social').classList.toggle('active', stream === 'social');
+            simScores = [125, 75, 75, 75, 75, 50, 50];
+            renderSimSliders();
+            updateSimResults();
+        }
+
+        function renderSimSliders() {
+            const container = document.getElementById('sim-sliders-container');
+            container.innerHTML = '';
+            const subjects = subjectsByStream[currentSimStream];
+            const weights = scoreWeights[currentSimStream];
+            subjects.forEach((sub, idx) => {
+                const max = weights[idx];
+                const val = simScores[idx] || 0;
+                const group = document.createElement('div');
+                group.classList.add('slider-group');
+                group.innerHTML = `
+                    <div class="slider-header">
+                        <div class="slider-label">${sub} <span>(${max})</span></div>
+                        <div class="slider-val" id="sim-val-${idx}">${val}</div>
+                    </div>
+                    <div class="slider-control-row">
+                        <input type="range" class="slider-input" id="sim-slider-input-${idx}" min="0" max="${max}" value="${val}" oninput="adjustSimScore(${idx}, this.value)">
+                    </div>
+                `;
+                container.appendChild(group);
+            });
+        }
+
+        function adjustSimScore(idx, value) {
+            const v = parseInt(value) || 0;
+            simScores[idx] = v;
+            document.getElementById(`sim-val-${idx}`).textContent = v;
+            updateSimResults();
+        }
+
+        function updateSimResults() {
+            let total = simScores.reduce((a, b) => a + b, 0);
+            const totalMax = getTotalMaxPoints(currentSimStream);
+            const stats = calculateBacIIGrade(total);
+            document.getElementById('sim-grade-val').textContent = stats.grade;
+            document.getElementById('sim-grade-val').style.color = stats.color;
+            document.getElementById('sim-points-val').textContent = `${total} / ${totalMax}`;
+            document.getElementById('sim-gpa-val').textContent = `GPA: ${stats.gpa.toFixed(1)}`;
+            document.getElementById('sim-gpa-val').style.borderColor = stats.color;
+            document.getElementById('sim-gpa-val').style.color = stats.color;
+            const circle = document.getElementById('sim-progress');
+            const circumference = 440;
+            const progress = Math.min(total / totalMax, 1);
+            circle.style.strokeDashoffset = circumference - (circumference * progress);
+            circle.style.stroke = stats.color;
+            circle.style.filter = `drop-shadow(0 0 6px ${stats.color})`;
+        }
+
+        function syncAiScoreToSim() {
+            if (lastGradedEssayScore === null) { alert('សូមកែពិន្ទុតែងសេចក្តីដោយ AI ជាមុន'); return; }
+            const subjects = subjectsByStream[currentSimStream];
+            let khmerIdx = subjects.findIndex(s => s.includes('ខ្មែរ') || s.includes('Khmer'));
+            if (khmerIdx !== -1) {
+                const max = scoreWeights[currentSimStream][khmerIdx];
+                let scaled = Math.min(max, Math.round((lastGradedEssayScore / 125) * max));
+                simScores[khmerIdx] = scaled;
+                document.getElementById(`sim-val-${khmerIdx}`).textContent = scaled;
+                document.getElementById(`sim-slider-input-${khmerIdx}`).value = scaled;
+                updateSimResults();
+                alert(`បានប្តូរពិន្ទុអក្សរសាស្ត្រខ្មែរ → ${scaled}/${max}`);
+            }
+        }
+
+        function generateNewEssayTopic() {
+            const rand = Math.floor(Math.random() * essayPrompts.length);
+            selectedEssayPrompt = essayPrompts[rand];
+            document.getElementById('essay-topic-display').textContent = `ប្រធានឆ្នាំ ${selectedEssayPrompt.year}៖ ${selectedEssayPrompt.topic}`;
+        }
+
+        function setEssayType(type) {
+            essaySubmissionType = type;
+            document.getElementById('type-btn-text').classList.toggle('active', type === 'text');
+            document.getElementById('type-btn-image').classList.toggle('active', type === 'image');
+            document.getElementById('essay-input-container').style.display = type === 'text' ? 'block' : 'none';
+            document.getElementById('essay-image-container').style.display = type === 'image' ? 'block' : 'none';
+        }
+
+        function triggerImageUpload() { document.getElementById('essay-image-file').click(); }
+
+        function handleImageSelected(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function (ev) {
+                document.getElementById('upload-preview-img').src = ev.target.result;
+                document.getElementById('upload-preview-img').style.display = 'block';
+                document.getElementById('upload-placeholder').style.display = 'none';
+                base64ImageString = ev.target.result.split(',')[1];
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function toggleEssayTimer() {
+            const btn = document.getElementById('essay-timer-btn');
+            if (isEssayTimerRunning) {
+                clearInterval(essayTimerInterval);
+                isEssayTimerRunning = false;
+                btn.textContent = 'បន្តការធ្វើវិញ្ញាសា';
+            } else {
+                isEssayTimerRunning = true;
+                btn.textContent = 'ផ្អាកម៉ោងប្រឡង';
+                essayTimerInterval = setInterval(() => {
+                    essayTimeRemaining--;
+                    const m = Math.floor(essayTimeRemaining / 60);
+                    const s = essayTimeRemaining % 60;
+                    document.getElementById('essay-timer').textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+                    if (essayTimeRemaining <= 0) { clearInterval(essayTimerInterval); isEssayTimerRunning = false; btn.textContent = 'ចប់ម៉ោង'; alert('ចប់ម៉ោងប្រឡង!'); }
+                }, 1000);
+            }
+        }
+
+        const GEMINI_API_KEY = '';
+
+        async function submitEssayForGrading() {
+            const submitBtn = document.getElementById('submit-essay-btn');
+            const loadingBox = document.getElementById('ai-loading-box');
+            const resultBox = document.getElementById('ai-result-box');
+            const statusText = document.getElementById('ai-loading-status');
+
+            let content = null;
+            if (essaySubmissionType === 'text') {
+                content = document.getElementById('essay-text-input').value.trim();
+                if (!content) { alert('សូមបំពេញតែងសេចក្តី'); return; }
+            } else {
+                if (!base64ImageString) { alert('សូមបង្ហោះរូបភាព'); return; }
+            }
+
+            submitBtn.disabled = true;
+            loadingBox.style.display = 'flex';
+            resultBox.style.display = 'none';
+
+            const apiKey = GEMINI_API_KEY && GEMINI_API_KEY !== 'AIzaSyDf...' ? GEMINI_API_KEY : null;
+
+            if (!apiKey) {
+                statusText.textContent = 'កំពុងវិភាគគំរូ (Mock Mode) ...';
+                setTimeout(() => {
+                    const mockScore = essaySubmissionType === 'text' ? Math.min(125, Math.max(45, Math.floor(content.length / 15))) : 88;
+                    lastGradedEssayScore = mockScore;
+                    displayGradingResult(mockScore, getMockFeedback(mockScore));
+                    submitBtn.disabled = false;
+                }, 2000);
+                return;
+            }
+
+            statusText.textContent = 'Gemini AI កំពុងអាន និងវិភាគ...';
+            try {
+                let parts = [];
+                const sysPrompt = `អ្នកជាអ្នកកែពិន្ទុតែងសេចក្តីខ្មែរ 1KheaMunExam កំណត់ពិន្ទុ ១២៥ (សេចក្តីផ្តើម ១៥, តួ ៩០, បញ្ចប់ ១៥, អក្ខរា ៥) ។ ត្រឡប់ជា FORMAT: SCORE: X/125  FEEDBACK: ... (ជាភាសាខ្មែរ) ហើយវាយតម្លៃលម្អិតតាមផ្នែកនីមួយៗ។`;
+                if (essaySubmissionType === 'text') {
+                    parts.push({ text: sysPrompt + '\n\nអត្ថបទសិស្ស៖\n' + content });
+                } else {
+                    parts.push({ text: sysPrompt });
+                    parts.push({ inlineData: { mimeType: 'image/jpeg', data: base64ImageString } });
+                }
+                const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ contents: [{ parts }] })
+                });
+                if (!resp.ok) throw new Error('API Error');
+                const data = await resp.json();
+                const text = data.candidates[0].content.parts[0].text;
+                let score = 75, feedback = text;
+                const m = text.match(/SCORE:\s*(\d+)/i);
+                if (m) score = parseInt(m[1]);
+                const f = text.split(/FEEDBACK:/i);
+                if (f.length > 1) feedback = f[1].trim();
+                lastGradedEssayScore = score;
+                displayGradingResult(score, feedback);
+                submitBtn.disabled = false;
+            } catch (e) {
+                statusText.textContent = 'បរាជ័យ ប្រើ Mock Mode';
+                submitBtn.disabled = false;
+                const mockScore = essaySubmissionType === 'text' ? Math.min(125, Math.max(45, Math.floor(content.length / 15))) : 88;
+                lastGradedEssayScore = mockScore;
+                displayGradingResult(mockScore, getMockFeedback(mockScore));
+            }
+        }
+
+        function displayGradingResult(score, feedback) {
+            document.getElementById('submit-essay-btn').disabled = false;
+            document.getElementById('ai-loading-box').style.display = 'none';
+            document.getElementById('ai-result-box').style.display = 'block';
+            document.getElementById('ai-score-display').textContent = `${score} / 125`;
+            document.getElementById('ai-feedback-display').innerHTML = feedback.replace(/\n/g, '<br>');
+        }
+
+        function getMockFeedback(score) {
+            return `ការវាយតម្លៃគំរូ (Mock) លម្អិត៖<br>
+- សេចក្តីផ្តើម (១៥ពិន្ទុ)៖ ល្អកម្រិតមធ្យម (១០/១៥) - មានចំណុចចាប់អារម្មណ៍ ប៉ុន្តែខ្វះការភ្ជាប់យ៉ាងរលូន។<br>
+- តួសេចក្តី (៩០ពិន្ទុ)៖ មានអំណះអំណាង ប៉ុន្តែមិនស៊ីជម្រៅ (៦០/៩០) - ខ្វះការវិភាគតួអង្គ និងឧទាហរណ៍ច្បាស់លាស់។<br>
+- សេចក្តីបញ្ចប់ (១៥ពិន្ទុ)៖ ច្បាស់លាស់ (១២/១៥) - បូកសរុបល្អ ប៉ុន្តែខ្វះមតិផ្ទាល់ខ្លួន។<br>
+- អក្ខរាវិរុទ្ធ និងរចនាប័ទ្ម (៥ពិន្ទុ)៖ មានកំហុសតិចតួច (៣/៥)<br>
+សរុបពិន្ទុប៉ាន់ស្មាន៖ ${score}/125<br>
+(សូមប្រើ Gemini API Key សម្រាប់កែពិតប្រាកដ)`;
+        }
+    </script>
+</body>
+
+</html>
